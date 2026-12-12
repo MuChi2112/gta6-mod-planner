@@ -234,7 +234,7 @@ export default function App() {
 
       <footer className="muted small">
         資料：遊戲版本 {data.meta.sources.leonidapedia.gameBuild}，LeonidaPedia 資料包（{data.meta.sources.leonidapedia.date}）＋ NotHGM 名稱表（MIT）。
-        店家對應與性能方向來自社群實測（{Object.values(data.sources).slice(0, 4).map((s) => s.title.split('：')[0]).join('、')} 等），標示「推測」者未經驗證。
+        店家對應與性能方向來自社群實測（{[...new Set(Object.values(data.sources).map((s) => s.title.split('：')[0]))].slice(0, 4).join('、')} 等），標示「推測」者未經驗證。
         發現錯誤請到 GitHub 開 issue。
       </footer>
     </div>
