@@ -1,0 +1,19 @@
+{
+  "_note": "14 間改裝店。accepts=car/bike。edition=standard 表示所有版本可用，ultimate 表示只有終極版。來源見 docs/sources.md",
+  "shops": [
+    {"id": "coastal",    "name": "Coastal Auto Care",           "zh": "Coastal Auto Care（Key Lento）",     "specialty": "retro",      "specialtyZh": "復古",       "accepts": "car",  "edition": "standard"},
+    {"id": "capri",      "name": "Capri Classic",               "zh": "Capri Classic（Capri）",             "specialty": "muscle",     "specialtyZh": "肌肉車",     "accepts": "car",  "edition": "standard"},
+    {"id": "stockyard",  "name": "Stockyard Speedshop",         "zh": "Stockyard Speedshop（Stockyard）",   "specialty": "hotrod",     "specialtyZh": "Hot Rod",    "accepts": "car",  "edition": "standard"},
+    {"id": "viceauto",   "name": "Vice Auto Customs",           "zh": "Vice Auto Customs（Balsero）",       "specialty": "tuner",      "specialtyZh": "改裝跑車／街頭賽", "accepts": "car",  "edition": "standard"},
+    {"id": "euroform",   "name": "Euroform Automotive",         "zh": "Euroform Automotive（Little Cuba）", "specialty": "luxury",     "specialtyZh": "豪華／超跑", "accepts": "car",  "edition": "standard"},
+    {"id": "lowballers", "name": "Lowballers Customs",          "zh": "Lowballers Customs（Balsero）",      "specialty": "lowrider",   "specialtyZh": "低底盤",     "accepts": "car",  "edition": "standard"},
+    {"id": "rideout",    "name": "Rideout Customs",             "zh": "Rideout Customs（Crosstown）",       "specialty": "donk",       "specialtyZh": "Donk",       "accepts": "car",  "edition": "ultimate"},
+    {"id": "vicevinyl",  "name": "Vice Vinyl",                  "zh": "Vice Vinyl（Stockyard）",            "specialty": "vinyl",      "specialtyZh": "車貼／塗裝", "accepts": "car",  "edition": "standard"},
+    {"id": "whisler",    "name": "Whisler Motorsport",          "zh": "Whisler Motorsport（Port Gellhorn）","specialty": "racing",     "specialtyZh": "賽道",       "accepts": "car",  "edition": "standard"},
+    {"id": "wasteland",  "name": "Wasteland Off-Road",          "zh": "Wasteland Off-Road（Port Gellhorn）","specialty": "offroad",    "specialtyZh": "越野",       "accepts": "car",  "edition": "standard"},
+    {"id": "willies",    "name": "One-Eyed Willie's Auto Shop", "zh": "One-Eyed Willie's（Lake Leonida）",  "specialty": "offroad",    "specialtyZh": "越野／手繪塗裝", "accepts": "car", "edition": "ultimate"},
+    {"id": "twowheel",   "name": "Two Wheel Fury Motorsport",   "zh": "Two Wheel Fury（Southside）",        "specialty": "sportbike",  "specialtyZh": "跑車型機車", "accepts": "bike", "edition": "standard"},
+    {"id": "dirt",       "name": "Dirt Merchants",              "zh": "Dirt Merchants（Port Gellhorn 南）", "specialty": "dirtbike",   "specialtyZh": "越野機車",   "accepts": "bike", "edition": "standard"},
+    {"id": "ledford",    "name": "Ledford Motorcycle Workshop", "zh": "Ledford（Grayson）",                 "specialty": "chopper",    "specialtyZh": "嬉皮車／美式機車", "accepts": "bike", "edition": "standard"}
+  ]
+}

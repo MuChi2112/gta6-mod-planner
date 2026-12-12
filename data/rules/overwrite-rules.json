@@ -1,0 +1,13 @@
+{
+  "_note": "會覆蓋其他安裝位置的零件。規劃器據此排序：覆蓋者必須先裝，被覆蓋的後裝，才不會被洗掉。",
+  "rules": [
+    {"slot": "full_kit", "overwrites": ["engine", "induction", "intakes", "transmission", "boost", "wheel_kit", "tires", "rims", "spoiler", "exhaust", "paint_type", "paint_primary", "paint_secondary", "paint_pearl", "interior_material", "seats", "steering_wheel"], "confidence": "reported", "src": ["leonidaracing-shops", "leonidaracing-guide", "gtaboss-guide"], "note": "Elite 套件 = 引擎 Stage 4、渦輪、變速箱 Lv3、該店最佳輪組、輪胎、尾翼、排氣，且會改烤漆和內裝"},
+    {"slot": "wheel_kit", "overwrites": ["tires", "rims"], "confidence": "tested", "src": ["leonidaracing-shops", "gta6pocket"], "note": "輪組會換掉輪胎；輪框為社群回報"}
+  ],
+  "externalWarnings": [
+    {"id": "paynspray", "zh": "改完後不要去 Pay 'n' Spray 噴漆，會蓋掉烤漆與原廠塗裝（只能在改裝店 Restore Finish 還原）", "src": ["outputlag"]},
+    {"id": "standout", "zh": "Standout 車輛的專屬塗裝和招牌零件被換掉後就拿不回來", "src": ["gtaboss-guide", "leonidaracing-shops"]},
+    {"id": "stocktires", "zh": "不是每間店都賣原廠輪胎，換掉後可能拿不回來", "src": ["leonidaracing-shops"]},
+    {"id": "register", "zh": "先登記車輛再改，未登記的車改裝花的錢可能會損失", "src": ["leonidaracing-shops", "meowdb"]}
+  ]
+}

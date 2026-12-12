@@ -1,0 +1,14 @@
+{
+  "_note": "遊戲目錄價格有佔位值（例如全套件都是 $25）或多個版本。這裡放實測價格；套件價格因車而異，只給區間。",
+  "fixed": {
+    "Track Racing Setup": {"price": 9000, "src": ["leonidaracing-shops", "gta6pocket"]},
+    "Street Racing Setup": {"price": 3000, "src": ["leonidaracing-shops"]},
+    "Nitrous Boost": {"price": 5000, "src": ["leonidaracing-shops", "meowdb"]}
+  },
+  "ranges": [
+    {"name": "Build - Standard$", "range": [1955, 4200], "src": ["meowdb"]},
+    {"name": "Build - Advanced$", "range": [5600, 18110], "src": ["meowdb"]},
+    {"name": "Build - Elite$", "range": [13980, 28665], "src": ["meowdb", "leonidaracing-shops", "gta6pocket"]},
+    {"name": "Custom Street Racing Build", "range": null, "src": []}
+  ]
+}

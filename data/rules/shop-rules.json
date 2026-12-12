@@ -1,0 +1,910 @@
+{
+  "_note": "零件 → 可購買店家的規則，由上而下，第一條符合的規則生效。shops 可用：店家 id、ALL_CAR（所有汽車改裝店）、ALL_BIKE（所有機車改裝店）、SPECIALIST（該車的專門店）。confidence：tested=實機測試、reported=社群回報、inferred=由命名規則推測。遊戲檔本身沒有店家對應（見 docs/data-audit.md），這份規則是目前唯一的店家來源，歡迎用 issue 回報修正。",
+  "rules": [
+    {
+      "slot": "wheel_kit",
+      "name": "^Stock Calibration",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "reported",
+      "src": [
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^Track Racing Setup",
+      "shops": [
+        "euroform",
+        "whisler"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^Street Racing Setup",
+      "shops": [
+        "viceauto",
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ],
+      "note": "GTA Boss 的 Contender 頁面標示所有店都有；保守起見只列實測店家"
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^Drift Setup",
+      "shops": [
+        "viceauto"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-guide"
+      ],
+      "note": "只有部分車型能裝"
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^(Dropped Stance|Cambered Stance)",
+      "shops": [
+        "viceauto",
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^(Classic Muscle Setup|Raked Drag Stance|Levelled Drag Stance)",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^(Raised Suspension Kit|Lowered Suspension Kit)",
+      "shops": [
+        "coastal"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^(Moderate Lift Kit|All-Terrain Lift Kit|Extreme Off-Road Lift Kit)",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "gtaboss-contender"
+      ],
+      "note": "IGGM 說 One-Eyed Willie's 沒有懸吊升級，與 GTA Boss 不同；Wasteland 為實測"
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "^Slammed Lowrider Setup",
+      "shops": [
+        "lowballers",
+        "rideout"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "Donk Setup",
+      "shops": [
+        "rideout",
+        "lowballers"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "wheel_kit",
+      "name": "All-?terrain Setup",
+      "shops": [
+        "dirt"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Street Racing Build",
+      "shops": [
+        "viceauto"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb",
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Luxury Build",
+      "shops": [
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb",
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Muscle Build",
+      "shops": [
+        "capri"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Hot Rod Build",
+      "shops": [
+        "stockyard"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Lowrider Build",
+      "shops": [
+        "lowballers"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Donk Build",
+      "shops": [
+        "rideout"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Off-Road Build",
+      "shops": [
+        "wasteland",
+        "dirt"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Racing Build",
+      "shops": [
+        "whisler"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Retro Build",
+      "shops": [
+        "coastal"
+      ],
+      "confidence": "tested",
+      "src": [
+        "meowdb",
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "full_kit",
+      "name": "^Custom Street Racing Build",
+      "shops": [
+        "viceauto"
+      ],
+      "confidence": "inferred",
+      "src": [],
+      "note": "目錄有此項但未見實測"
+    },
+    {
+      "slot": "full_kit",
+      "shops": [
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": [],
+      "note": "未見實測的套件（例如 Classic Build），暫列專門店"
+    },
+    {
+      "slot": "tires",
+      "name": "Motorbike",
+      "shops": [
+        "ALL_BIKE"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "slot": "tires",
+      "name": "(Track|Race) Tires",
+      "shops": [
+        "whisler",
+        "euroform",
+        "viceauto"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-guide"
+      ],
+      "note": "遊戲目錄沒有名為 Track 的輪胎，Race Tires 應是賽道胎；Whisler 為實測，其餘依 GTA Boss 單頁"
+    },
+    {
+      "slot": "tires",
+      "name": "Drift Tires",
+      "shops": [
+        "viceauto"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-guide"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Drag Tires",
+      "shops": [
+        "capri",
+        "viceauto",
+        "whisler"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-guide",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Sport Tires",
+      "shops": [
+        "euroform",
+        "viceauto",
+        "whisler"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-guide",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Performance Tires",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Vintage Tires",
+      "shops": [
+        "coastal",
+        "stockyard",
+        "whisler"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-guide",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Muscle Tires",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Lowrider Tires",
+      "shops": [
+        "lowballers"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "Rally Tires",
+      "shops": [
+        "wasteland",
+        "whisler"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-guide"
+      ]
+    },
+    {
+      "slot": "tires",
+      "name": "(All[- ]Terrain|Extreme|Sand|Paddle|Off-Road|Mud|Staggered|Industrial)",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-guide",
+        "iggm"
+      ],
+      "note": "Sand／Paddle／All-terrain／Extreme 為實測；Off-Road、Mud、Staggered、Industrial 依命名推測歸在越野店"
+    },
+    {
+      "slot": "tires",
+      "name": ".",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-contender"
+      ],
+      "note": "Standard 類輪胎所有店都有"
+    },
+    {
+      "slot": "induction",
+      "style": "hrmu",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ],
+      "note": "外露的 Blower／空濾"
+    },
+    {
+      "slot": "intakes",
+      "style": "hrmu",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "intakes",
+      "style": "mu",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "slot": "engine",
+      "shops": [
+        "ALL_CAR",
+        "ALL_BIKE"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops",
+        "gta6pocket"
+      ]
+    },
+    {
+      "slot": "induction",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "intakes",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "transmission",
+      "shops": [
+        "ALL_CAR",
+        "ALL_BIKE"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "boost",
+      "shops": [
+        "ALL_CAR",
+        "ALL_BIKE"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "name": "Bash Bar",
+      "shops": [
+        "willies"
+      ],
+      "confidence": "tested",
+      "src": [
+        "gtaboss-guide",
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "snorkel",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "snorkel_body",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "roll_cage",
+      "shops": [
+        "euroform",
+        "SPECIALIST"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-guide"
+      ]
+    },
+    {
+      "slot": "towing",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gta6pocket",
+        "gtaboss-contender"
+      ]
+    },
+    {
+      "slot": "neon_front",
+      "shops": [
+        "viceauto",
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ],
+      "unlock": "underglow"
+    },
+    {
+      "slot": "neon_rear",
+      "shops": [
+        "viceauto",
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ],
+      "unlock": "underglow"
+    },
+    {
+      "slot": "neon_side",
+      "shops": [
+        "viceauto",
+        "euroform"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ],
+      "unlock": "underglow"
+    },
+    {
+      "slot": "light_tint",
+      "shops": [
+        "euroform"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-guide"
+      ]
+    },
+    {
+      "slot": "curated_livery",
+      "name": "Mystery Paint Job",
+      "shops": [
+        "willies"
+      ],
+      "confidence": "tested",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "curated_livery",
+      "shops": [
+        "vicevinyl",
+        "SPECIALIST"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "meowdb"
+      ]
+    },
+    {
+      "slot": "paint_type",
+      "name": "Flake|Glitter",
+      "shops": [
+        "lowballers",
+        "stockyard",
+        "rideout"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops",
+        "outputlag"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "muscle",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "reported",
+      "src": [
+        "iggm"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "donk",
+      "shops": [
+        "rideout"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "lowrider",
+      "shops": [
+        "lowballers"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "race",
+      "shops": [
+        "whisler"
+      ],
+      "confidence": "reported",
+      "src": [
+        "iggm"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "retro",
+      "shops": [
+        "coastal"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "rims",
+      "style": "offroad",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "reported",
+      "src": [
+        "iggm"
+      ]
+    },
+    {
+      "slot": "rims",
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "slot": "steering_wheel",
+      "style": "lr",
+      "shops": [
+        "lowballers",
+        "rideout"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "slot": "steering_wheel",
+      "style": "mu",
+      "shops": [
+        "capri",
+        "stockyard"
+      ],
+      "confidence": "reported",
+      "src": [
+        "iggm"
+      ]
+    },
+    {
+      "slot": "steering_wheel",
+      "style": "retro",
+      "shops": [
+        "coastal"
+      ],
+      "confidence": "reported",
+      "src": [
+        "leonidaracing-shops"
+      ]
+    },
+    {
+      "slot": "steering_wheel",
+      "style": "donk",
+      "shops": [
+        "rideout"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "slot": "steering_wheel",
+      "style": "offr",
+      "shops": [
+        "wasteland",
+        "willies"
+      ],
+      "confidence": "reported",
+      "src": [
+        "iggm"
+      ]
+    },
+    {
+      "slot": "seats",
+      "shops": [
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bike",
+      "style": "sprtbk",
+      "shops": [
+        "twowheel"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bike",
+      "style": "offrbk",
+      "shops": [
+        "dirt"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bike",
+      "style": "chopbk",
+      "shops": [
+        "ledford"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bike",
+      "style": "tourbk",
+      "shops": [
+        "ledford"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bike",
+      "shops": [
+        "ALL_BIKE"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "offr",
+      "shops": [
+        "wasteland",
+        "willies",
+        "SPECIALIST"
+      ],
+      "confidence": "reported",
+      "src": [
+        "gtaboss-contender"
+      ],
+      "note": "部分 offr 零件其實所有店都有，這裡保守列越野店"
+    },
+    {
+      "style": "mu",
+      "shops": [
+        "capri",
+        "stockyard",
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "hrmu",
+      "shops": [
+        "capri",
+        "stockyard",
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "lr",
+      "shops": [
+        "lowballers",
+        "rideout",
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "retro",
+      "shops": [
+        "coastal",
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "histr",
+      "shops": [
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "style": "derby",
+      "shops": [
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": []
+    },
+    {
+      "tab": "bodywork",
+      "vehicleSpecific": true,
+      "shops": [
+        "SPECIALIST"
+      ],
+      "confidence": "inferred",
+      "src": [
+        "outputlag"
+      ],
+      "note": "專門店有該車的完整車身件"
+    },
+    {
+      "shops": [
+        "ALL_CAR"
+      ],
+      "confidence": "inferred",
+      "src": [
+        "outputlag",
+        "openleonida"
+      ],
+      "note": "一般零件、烤漆、內裝等所有汽車改裝店都有"
+    }
+  ]
+}

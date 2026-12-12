@@ -1,0 +1,20 @@
+{
+  "_note": "遊戲公開資料沒有車輛的『專門店類別』欄位（遊戲內以 WAiNK 掃描顯示）。這裡先由選單分類＋零件命名風格推測，使用者可在介面手動修改。",
+  "byFilter": {
+    "Muscle Cars": "muscle", "Pickups": "offroad", "Off-Road Vehicles": "offroad", "SUVs": "offroad",
+    "Supercars": "luxury", "Sports Cars": "luxury", "Coupes": "tuner", "Sedans": "tuner", "Vans": null,
+    "Bikes": null
+  },
+  "styleVote": {"offr": "offroad", "mu": "muscle", "hrmu": "muscle", "histr": "tuner", "lr": "lowrider", "retro": "retro", "sprtbk": "sportbike", "offrbk": "dirtbike", "chopbk": "chopper", "tourbk": "chopper"},
+  "specialtyShops": {
+    "retro": ["coastal"], "muscle": ["capri"], "hotrod": ["stockyard"], "tuner": ["viceauto"], "luxury": ["euroform"],
+    "lowrider": ["lowballers"], "donk": ["rideout"], "racing": ["whisler"], "offroad": ["wasteland", "willies"],
+    "sportbike": ["twowheel"], "dirtbike": ["dirt"], "chopper": ["ledford"]
+  },
+  "overrides": {
+    "_comment": "已確認的專門店（來源：Leonida Racing／GTA Boss 單頁查證）。格式 model: specialty",
+    "contender": "offroad", "kamacho": "offroad", "ganado": "retro", "elegy": "tuner", "sultan": "tuner", "futo": "tuner",
+    "penumbra2": "tuner", "emerus": "luxury", "infernus2": "luxury", "thrax": "luxury", "growler": "luxury",
+    "dominator": "muscle", "gauntlet5": "muscle", "chino": "lowrider", "manana": "lowrider", "hermes": "hotrod", "slamvan": "hotrod"
+  }
+}
