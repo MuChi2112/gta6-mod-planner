@@ -1,0 +1,20 @@
+{
+  "name": "gta6-mod-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GTA VI 跨店改裝規劃器",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "build": "node scripts/bundle.mjs",
+    "dev": "node scripts/bundle.mjs --serve",
+    "test": "node scripts/test-planner.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "esbuild-wasm": "^0.24.2"
+  }
+}
