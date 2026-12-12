@@ -1,0 +1,13 @@
+{
+  "leonidaracing-shops": {"title": "Leonida Racing：GTA 6 Mod Shops（實機測試）", "url": "https://leonidaracing.com/guide/mod-shops"},
+  "leonidaracing-guide": {"title": "Leonida Racing：輪胎與輪組實測", "url": "https://leonidaracing.com/guide/"},
+  "gtaboss-guide": {"title": "GTA Boss：Car Customization 指南", "url": "https://www.gtaboss.gg/gta-6/guides/gta-6-car-customization"},
+  "gtaboss-contender": {"title": "GTA Boss：Karin Contender 零件頁（單頁人工查證）", "url": "https://www.gtaboss.gg/gta-6/vehicles/karin-contender"},
+  "meowdb": {"title": "NiaMeowDB：Mod Shops 菜單截圖與價格", "url": "https://meowdb.com/gta6/mod-shops"},
+  "gta6pocket": {"title": "GTA6 Pocket：改裝價格表", "url": "https://gta6pocket.com/en/mod-shops"},
+  "outputlag": {"title": "Output Lag：14 間改裝店", "url": "https://outputlag.com/guides/gta-6-mod-shops-car-customization/"},
+  "openleonida": {"title": "OpenLeonida：改裝店指南", "url": "https://openleonida.com/guides/gta-vi-mod-shops-car-customization"},
+  "iggm": {"title": "IGGM：各店專屬升級", "url": "https://www.iggm.com/news/gta-6-vehicle-mod-shops-all-14-locations-exclusive-upgrades"},
+  "leonidapedia": {"title": "LeonidaPedia：遊戲檔解出的車輛與改裝資料包", "url": "https://leonidapedia.wiki/downloads/game-data"},
+  "nothgm": {"title": "NotHGM/gta6-hash-database（MIT）", "url": "https://github.com/NotHGM/gta6-hash-database"}
+}
