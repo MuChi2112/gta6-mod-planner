@@ -1,0 +1,24 @@
+{
+  "builtAt": "2026-12-12T23:12:57.867Z",
+  "sources": {
+    "leonidapedia": {
+      "file": "https://leonidapedia.wiki/media/downloads/data/vehicles-af50256f60.zip",
+      "sha256": "af50256f6093f9910e790d0ee43d85f12ccc14bae977a590abfb6b9c99f36d86",
+      "gameBuild": "1.0.2.1",
+      "date": "2026-12-04"
+    },
+    "nothgm": {
+      "repo": "https://github.com/NotHGM/gta6-hash-database",
+      "commit": "66a512b7943ac226c3d1a6764b65f2f2eeac1410",
+      "license": "MIT"
+    }
+  },
+  "counts": {
+    "vehicles": 181,
+    "items": 8439,
+    "vehicleLinked": 3821,
+    "generic": 4618,
+    "skipped": 3148,
+    "namedHashes": 6655
+  }
+}
