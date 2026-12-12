@@ -37,6 +37,7 @@ export default function App() {
   const [checked, setChecked] = useState(() => store.get('checked', {}));
   const [presetInfo, setPresetInfo] = useState(null);
   const [search, setSearch] = useState('');
+  const [mobileView, setMobileView] = useState('parts');
 
   useEffect(() => { loadAll().then(setData).catch((e) => setErr(String(e))); }, []);
   useEffect(() => store.set('vehicle', vehicleId), [vehicleId]);
@@ -75,6 +76,7 @@ export default function App() {
     const { chosen, skipped } = applyPreset(ctx, veh, cands, p, opts);
     setSelection((s) => ({ ...s, [vehicle.id]: Object.fromEntries(chosen.map((it) => [it.slot, it.id])) }));
     setPresetInfo({ preset: p, skipped });
+    setMobileView('plan');
   };
   const planKey = `${vehicle.id}|${edition}|${Object.values(sel).sort().join(',')}`;
   const doneSet = new Set(checked[planKey] || []);
@@ -163,7 +165,7 @@ export default function App() {
         )}
       </section>
 
-      <main>
+      <main className={`view-${mobileView}`}>
         <section className="browser">
           <nav className="tabs">
             {TABS.filter(([t]) => Object.keys(cands).some((s) => ctx.parts.slots[s]?.tab === t)).map(([t, zh]) => (
@@ -199,6 +201,7 @@ export default function App() {
             ))}
           </section>
 
+          {plan.visits.length === 0 && <section className="plan empty muted">還沒選零件。到「選零件」挑，或按上方的系統配置。</section>}
           {plan.visits.length > 0 && (
             <section className="plan">
               <h3>施工清單：{plan.visits.length} 間店</h3>
@@ -211,8 +214,9 @@ export default function App() {
                       <li key={s.no} className={doneSet.has(s.no) ? 'done' : ''}>
                         <label>
                           <input type="checkbox" checked={doneSet.has(s.no)} onChange={() => toggleDone(s.no)} />
-                          <span className="no">{s.no}</span> {s.slotZh}：{s.item.zh || s.item.name} <span className="muted">{s.item.zh ? s.item.name : ''}</span> <b>{priceLabel(s.item)}</b>
-                          <span className={`badge ${CONF[s.confidence]?.[1]}`}>{CONF[s.confidence]?.[0]}</span>
+                          <span className="no">{s.no}</span>
+                          <span className="step-body">{s.slotZh}：{s.item.zh || s.item.name} <span className="muted">{s.item.zh ? s.item.name : ''}</span> <b>{priceLabel(s.item)}</b>
+                            <span className={`badge ${CONF[s.confidence]?.[1]}`}>{CONF[s.confidence]?.[0]}</span></span>
                         </label>
                         {(s.beforeNote || s.afterNote) && <div className="note">{s.beforeNote || s.afterNote}</div>}
                       </li>
@@ -232,10 +236,17 @@ export default function App() {
         </aside>
       </main>
 
+      <nav className="mobile-bar">
+        <button className={mobileView === 'parts' ? 'on' : ''} onClick={() => { setMobileView('parts'); window.scrollTo(0, 0); }}>選零件</button>
+        <button className={mobileView === 'plan' ? 'on' : ''} onClick={() => { setMobileView('plan'); window.scrollTo(0, 0); }}>
+          清單 {selectedItems.length} 件 · {money(plan.total)}{plan.visits.length ? ` · ${plan.visits.length} 店` : ''}
+        </button>
+      </nav>
+
       <footer className="muted small">
         資料：遊戲版本 {data.meta.sources.leonidapedia.gameBuild}，LeonidaPedia 資料包（{data.meta.sources.leonidapedia.date}）＋ NotHGM 名稱表（MIT）。
         店家對應與性能方向來自社群實測（{[...new Set(Object.values(data.sources).map((s) => s.title.split('：')[0]))].slice(0, 4).join('、')} 等），標示「推測」者未經驗證。
-        發現錯誤請到 GitHub 開 issue。
+        發現錯誤請到 <a href="https://github.com/MuChi2112/gta6-mod-planner/issues">GitHub 開 issue</a>。
       </footer>
     </div>
   );
@@ -248,6 +259,7 @@ function SlotBlock({ slot, list, ctx, veh, opts, filterItem, selectedId, onPick 
   const rows = list.map((it) => ({ it, r: resolveShops(ctx, it, veh, opts) })).filter(({ it, r }) => filterItem(it, r));
   if (!rows.length) return null;
   const selected = rows.find((x) => x.it.id === selectedId);
+  const allCount = ctx.shops.filter((s) => s.accepts === veh.type && (opts.edition === 'ultimate' || s.edition === 'standard')).length;
   return (
     <div className="slot">
       <button className="slot-head" onClick={() => setOpen(!open)}>
@@ -262,7 +274,8 @@ function SlotBlock({ slot, list, ctx, veh, opts, filterItem, selectedId, onPick 
               <span className="nm">{it.zh || it.name}{it.zh && <span className="muted"> {it.name}</span>}{it.compat === 'unverified' && <span className="badge low">相容性未驗證</span>}</span>
               <b>{priceLabel(it)}</b>
               <span className="shops">
-                {r.shops.length ? r.shops.map((id) => <span key={id} className="chip">{ctx.shops[ctx.shopIndex[id]].name.replace(/ (Auto|Customs|Automotive|Motorsport|Off-Road|Speedshop|Classic|Care|Auto Shop)$/g, '')}</span>)
+                {r.shops.length && r.shops.length === allCount ? <span className="chip all">所有{veh.type === 'bike' ? '機車' : '汽車'}改裝店</span>
+                  : r.shops.length ? r.shops.map((id) => <span key={id} className="chip">{ctx.shops[ctx.shopIndex[id]].name.replace(/ (Auto|Customs|Automotive|Motorsport|Off-Road|Speedshop|Classic|Care|Auto Shop)$/g, '')}</span>)
                   : <span className="chip off">{r.blockedByEdition.length ? '僅終極版' : '無店家資料'}</span>}
                 <span className={`badge ${CONF[r.confidence]?.[1]}`}>{CONF[r.confidence]?.[0]}</span>
               </span>
