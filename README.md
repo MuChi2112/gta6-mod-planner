@@ -1,5 +1,7 @@
 # GTA VI 跨店改裝規劃器
 
+**網頁版：https://muchi2112.github.io/gta6-mod-planner/** （手機也能用）
+
 GTA VI 的 14 間改裝店各有不同的零件，遊戲地圖標示的「專門店」不一定有你要的東西。這個工具不受店家限制，把一台車所有能裝的零件列出來，幫你算出最少要跑幾間店、每間店依什麼順序改，才不會讓後裝的零件把先裝的蓋掉。
 
 ## 功能
@@ -27,6 +29,8 @@ npm run dev       # 建置並在 http://localhost:5173 開啟
 npm test          # 用真實資料跑規劃器測試
 npm run data      # 重新下載並產生 public/data/*.json
 ```
+
+推送到 `main` 後，GitHub Actions（`.github/workflows/pages.yml`）會自動測試、打包並部署到 GitHub Pages。
 
 打包用 `esbuild-wasm`，不依賴原生執行檔。
 
@@ -57,6 +61,6 @@ docs/              資料盤點、資料結構
 ## 授權與注意事項
 
 - 本專案與 Rockstar Games、Take-Two 無關
-- `public/data/` 衍生自 LeonidaPedia 資料包，該資料包沒有明確授權條款；**公開本 repo 或網站前需先確認再散布授權**
+- `public/data/` 衍生自 LeonidaPedia 資料包（遊戲檔解出），該資料包沒有明確授權條款；資料權利屬原作者與 Rockstar Games，若權利人要求會移除
 - GTA Boss 的使用條款禁止大量複製資料，本專案沒有擷取其資料，只人工查證單頁用來驗證規則
 - 程式碼授權待定
