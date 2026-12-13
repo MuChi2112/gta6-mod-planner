@@ -1,0 +1,15 @@
+{
+  "_note": "車輛選單分類（遊戲的 filter）。中文用遊戲內文字。order 為選單排序",
+  "classes": {
+    "Supercars":         {"zh": "超級跑車",   "en": "Supercars",         "order": 1},
+    "Sports Cars":       {"zh": "跑車",       "en": "Sports Cars",       "order": 2},
+    "Coupes":            {"zh": "轎跑車",     "en": "Coupes",            "order": 3},
+    "Muscle Cars":       {"zh": "美式肌肉車", "en": "Muscle Cars",       "order": 4},
+    "Sedans":            {"zh": "轎車",       "en": "Sedans",            "order": 5},
+    "SUVs":              {"zh": "運動休旅車", "en": "SUVs",              "order": 6},
+    "Pickups":           {"zh": "皮卡",       "en": "Pickups",           "order": 7},
+    "Off-Road Vehicles": {"zh": "越野車",     "en": "Off-Road Vehicles", "order": 8},
+    "Vans":              {"zh": "廂型車",     "en": "Vans",              "order": 9},
+    "Bikes":             {"zh": "機車",       "en": "Bikes",             "order": 10}
+  }
+}

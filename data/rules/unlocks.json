@@ -1,8 +1,47 @@
 {
-  "underglow": {"zh": "需在 Hit and Run VC 每一場比賽拿到前三名才會解鎖底盤燈", "src": ["leonidaracing-shops", "outputlag"]},
-  "drift": {"zh": "Drift Setup 只有部分車型能裝（前驅車通常不行）", "src": ["leonidaracing-guide"]},
-  "bank": {"zh": "部分零件（如引擎 Stage 2、氮氣）要用銀行帳戶付款，Chapter 1 任務「Buck Me」後開通", "src": ["meowdb", "leonidaracing-shops"]},
-  "ultimate": {"zh": "Rideout Customs 與 One-Eyed Willie's 只有終極版能用", "src": ["gtaboss-guide", "outputlag"]},
-  "mudclub": {"zh": "Police Issue Steelie Rims、Dirt Track 塗裝要在 Thrillbilly Mud Club 拿到獎牌／贏全部比賽", "src": ["meowdb"]},
-  "coalroll": {"zh": "Coal Roll 需在 Thrillbilly Mud Club 六項挑戰都拿金牌，只限部分卡車", "src": ["leonidaracing-shops"]}
+  "underglow": {
+    "zh": "需在 Hit and Run VC 每一場比賽拿到前三名才會解鎖底盤燈",
+    "src": [
+      "leonidaracing-shops",
+      "outputlag"
+    ],
+    "en": "Underglow unlocks after finishing top 3 in every Hit and Run VC race"
+  },
+  "drift": {
+    "zh": "Drift Setup 只有部分車型能裝（前驅車通常不行）",
+    "src": [
+      "leonidaracing-guide"
+    ],
+    "en": "Only some cars can fit the Drift Setup (front-wheel drive usually cannot)"
+  },
+  "bank": {
+    "zh": "部分零件（如引擎 Stage 2、氮氣）要用銀行帳戶付款，Chapter 1 任務「Buck Me」後開通",
+    "src": [
+      "meowdb",
+      "leonidaracing-shops"
+    ],
+    "en": "Some parts (e.g. Engine Stage 2, Nitrous) are paid from your bank account, unlocked after the Chapter 1 mission \"Buck Me\""
+  },
+  "ultimate": {
+    "zh": "Rideout Customs 與 One-Eyed Willie's 只有終極版能用",
+    "src": [
+      "gtaboss-guide",
+      "outputlag"
+    ],
+    "en": "Rideout Customs and One-Eyed Willie's are Ultimate Edition only"
+  },
+  "mudclub": {
+    "zh": "Police Issue Steelie Rims、Dirt Track 塗裝要在 Thrillbilly Mud Club 拿到獎牌／贏全部比賽",
+    "src": [
+      "meowdb"
+    ],
+    "en": "Police Issue Steelie Rims and the Dirt Track livery need Thrillbilly Mud Club medals / wins"
+  },
+  "coalroll": {
+    "zh": "Coal Roll 需在 Thrillbilly Mud Club 六項挑戰都拿金牌，只限部分卡車",
+    "src": [
+      "leonidaracing-shops"
+    ],
+    "en": "Coal Roll needs gold in all six Thrillbilly Mud Club challenges, selected trucks only"
+  }
 }
