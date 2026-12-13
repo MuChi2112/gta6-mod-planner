@@ -1,11 +1,12 @@
 {
-  "builtAt": "2026-12-12T23:12:57.867Z",
+  "builtAt": "2026-12-13T02:19:10.391Z",
   "sources": {
     "leonidapedia": {
       "file": "https://leonidapedia.wiki/media/downloads/data/vehicles-af50256f60.zip",
       "sha256": "af50256f6093f9910e790d0ee43d85f12ccc14bae977a590abfb6b9c99f36d86",
       "gameBuild": "1.0.2.1",
-      "date": "2026-12-04"
+      "date": "2026-12-04",
+      "textZhHant": "https://leonidapedia.wiki/media/downloads/data/text-zh-hant-56f0950698.zip"
     },
     "nothgm": {
       "repo": "https://github.com/NotHGM/gta6-hash-database",
