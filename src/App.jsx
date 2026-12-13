@@ -2,29 +2,24 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { loadAll } from './data.js';
 import { candidatesFor, resolveShops, planBuild } from './planner.js';
 import { PRESETS, applyPreset } from './presets.js';
+import { estimateStats, STAT_KEYS } from './stats.js';
+import { UI, SPECIALTIES } from './i18n.js';
 
-const TABS = [
-  ['pro', 'Pro Builds 套件'], ['performance', '性能'], ['wheels', '輪胎輪框'], ['bodywork', '車身'],
-  ['bike', '機車部件'], ['interior', '內裝'], ['cosmetics', '外觀塗裝'],
-];
-const CONF = { tested: ['實測', 'ok'], reported: ['回報', 'mid'], inferred: ['推測', 'low'], unknown: ['未知', 'low'] };
-const SPECIALTIES = { retro: '復古', muscle: '肌肉車', hotrod: 'Hot Rod', tuner: '改裝跑車', luxury: '豪華／超跑', lowrider: '低底盤', donk: 'Donk', racing: '賽道', offroad: '越野', sportbike: '跑車型機車', dirtbike: '越野機車', chopper: '嬉皮車' };
+const TAB_ORDER = ['pro', 'performance', 'wheels', 'bodywork', 'bike', 'interior', 'cosmetics'];
+const CONF_CLS = { tested: 'ok', reported: 'mid', inferred: 'low', unknown: 'low' };
 const money = (n) => (n == null ? '—' : `$${n.toLocaleString('en-US')}`);
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
-
-function priceLabel(it) {
-  if (it.priceVaries && it.priceRange) return `${money(it.priceRange[0])}–${money(it.priceRange[1])}（因車而異）`;
-  if (it.price === 25) return '$25（目錄佔位價，待確認）';
-  return money(it.price);
-}
+const shortShop = (name) => name.replace(/ (Auto Care|Classic|Speedshop|Auto Customs|Automotive|Customs|Motorsport|Off-Road|Auto Shop|Motorcycle Workshop)$/g, '').replace(/^One-Eyed /, '');
 
 export default function App() {
   const [data, setData] = useState(null);
   const [err, setErr] = useState(null);
+  const [lang, setLang] = useState(() => store.get('lang', 'zh'));
   const [vehicleId, setVehicleId] = useState(() => store.get('vehicle', 'contender'));
+  const [clsFilter, setClsFilter] = useState('');
   const [edition, setEdition] = useState(() => store.get('edition', 'standard'));
   const [gtaPlus, setGtaPlus] = useState(() => store.get('gtaPlus', false));
   const [specOverride, setSpecOverride] = useState(() => store.get('specOverride', {}));
@@ -40,6 +35,8 @@ export default function App() {
   const [mobileView, setMobileView] = useState('parts');
 
   useEffect(() => { loadAll().then(setData).catch((e) => setErr(String(e))); }, []);
+  useEffect(() => store.set('lang', lang), [lang]);
+  useEffect(() => { document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'; document.title = UI[lang].title; }, [lang]);
   useEffect(() => store.set('vehicle', vehicleId), [vehicleId]);
   useEffect(() => store.set('edition', edition), [edition]);
   useEffect(() => store.set('gtaPlus', gtaPlus), [gtaPlus]);
@@ -47,6 +44,8 @@ export default function App() {
   useEffect(() => store.set('selection', selection), [selection]);
   useEffect(() => store.set('checked', checked), [checked]);
 
+  const t = UI[lang];
+  const colon = lang === 'zh' ? '：' : ': ';
   const vehicle = data?.vehicles.find((v) => v.id === vehicleId) || data?.vehicles[0];
   const specialty = vehicle ? (specOverride[vehicle.id] || vehicle.specialty) : null;
   const opts = { edition, specialty, gtaPlus };
@@ -61,12 +60,23 @@ export default function App() {
   const plan = useMemo(() => (data && vehicle ? planBuild(data.ctx, { ...vehicle, specialty }, selectedItems, opts) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [data, vehicle, specialty, edition, gtaPlus, JSON.stringify(sel)]);
+  const stats = useMemo(() => (vehicle && plan ? estimateStats(vehicle, plan.ordered) : null), [vehicle, plan]);
 
-  if (err) return <div className="page"><p className="error">資料載入失敗：{err}</p></div>;
-  if (!data || !vehicle) return <div className="page"><p>載入資料中…</p></div>;
+  if (err) return <div className="page"><p className="error">{t.loadFail}{err}</p></div>;
+  if (!data || !vehicle) return <div className="page"><p>{t.loading}</p></div>;
 
-  const { ctx } = data;
+  const { ctx, classes } = data;
   const veh = { ...vehicle, specialty };
+  const vName = (v) => (lang === 'zh' ? v.zh || v.name : v.name);
+  const pName = (it) => (lang === 'zh' ? it.zh || it.name : it.name);
+  const slotName = (slot) => ctx.parts.slots[slot]?.[lang] || slot;
+  const clsName = (c) => classes[c]?.[lang] || c;
+  const priceLabel = (it) => {
+    if (it.priceVaries && it.priceRange) return t.priceVariesLabel(money(it.priceRange[0]), money(it.priceRange[1]));
+    if (it.price === 25) return t.pricePlaceholder;
+    return money(it.price);
+  };
+
   const setSlot = (slot, id) => setSelection((s) => {
     const cur = { ...(s[vehicle.id] || {}) };
     if (id == null || cur[slot] === id) delete cur[slot]; else cur[slot] = id;
@@ -86,6 +96,16 @@ export default function App() {
     return { ...c, [planKey]: [...s] };
   });
 
+  // 車輛清單：依類別分組
+  const q2 = search.trim().toLowerCase();
+  const vehiclesShown = data.vehicles.filter((v) => (!clsFilter || v.cls === clsFilter)
+    && (!q2 || v.name.toLowerCase().includes(q2) || (v.zh || '').includes(search.trim()) || v.id.includes(q2)));
+  const groups = Object.entries(vehiclesShown.reduce((g, v) => ((g[v.cls] ||= []).push(v), g), {}))
+    .sort((a, b) => (classes[a[0]]?.order ?? 99) - (classes[b[0]]?.order ?? 99));
+  groups.forEach(([, list]) => list.sort((a, b) => vName(a).localeCompare(vName(b), lang === 'zh' ? 'zh-Hant' : 'en')));
+  const allClasses = Object.keys(classes).filter((c) => data.vehicles.some((v) => v.cls === c)).sort((a, b) => classes[a].order - classes[b].order);
+  const pickVehicle = (id) => { setVehicleId(id); setPresetInfo(null); };
+
   const slotsInTab = Object.entries(cands)
     .filter(([slot]) => ctx.parts.slots[slot]?.tab === tab)
     .filter(([slot]) => !perfOnly || ctx.parts.slots[slot]?.perf)
@@ -94,73 +114,113 @@ export default function App() {
   const filterItem = (it, r) => (!q || it.name.toLowerCase().includes(q) || (it.zh || '').includes(query.trim()))
     && (!maxPrice || (it.price ?? 0) <= Number(maxPrice))
     && (!shopFilter || r.shops.includes(shopFilter));
-  const vehiclesFiltered = data.vehicles.filter((v) => !search || v.name.toLowerCase().includes(search.toLowerCase()) || v.id.includes(search.toLowerCase()));
+
+  const warnText = (w) => {
+    if (w.code === 'unlock') return data.unlocks[w.unlock]?.[lang];
+    if (w.code === 'same-slot') return t.wSameSlot(slotName(w.slot), w.items.length);
+    if (w.code === 'no-shop') return t.wNoShop(pName(w.items[0]));
+    if (w.code === 'ultimate-only') return t.wUltimate(pName(w.items[0]));
+    return null;
+  };
+  const warnings = [...new Map(plan.warnings.filter((w) => w.level !== 'info').map((w) => [warnText(w), w])).entries()];
 
   const exportCsv = () => {
-    const rows = [['順序', '店家', '位置', '零件', '中文名', '價格', '注意']];
-    plan.visits.forEach((v) => v.steps.forEach((s) => rows.push([s.no, v.shop.name, s.slotZh, s.item.name, s.item.zh || '', s.price ?? '', s.afterNote || s.beforeNote || ''])));
+    const rows = [t.csv];
+    plan.visits.forEach((v) => v.steps.forEach((s) => rows.push([s.no, v.shop.name, slotName(s.item.slot), pName(s.item), lang === 'zh' ? s.item.name : (s.item.zh || ''), s.price ?? '',
+      s.overwrites.length ? t.noteBefore(s.overwrites.map(pName)) : s.overwrittenBy.length ? t.noteAfter(s.overwrittenBy.map(pName)) : ''])));
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
-    a.download = `${vehicle.id}-改裝清單.csv`;
+    a.download = `${vehicle.id}-${t.csvFile}.csv`;
     a.click();
   };
 
   return (
     <div className="page">
       <header>
-        <h1>GTA VI 跨店改裝規劃器</h1>
+        <div className="titlebar">
+          <h1>{t.title}</h1>
+          <button className="lang" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>{t.lang}</button>
+        </div>
         <div className="controls">
-          <label>搜尋車輛 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Elegy、Contender…" /></label>
-          <label>車輛
-            <select value={vehicle.id} onChange={(e) => { setVehicleId(e.target.value); setPresetInfo(null); }}>
-              {vehiclesFiltered.map((v) => <option key={v.id} value={v.id}>{v.name}（{v.cls}）</option>)}
+          <label>{t.searchVehicle} <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchVehiclePh} /></label>
+          <label>{t.cls}
+            <select value={clsFilter} onChange={(e) => setClsFilter(e.target.value)}>
+              <option value="">{t.allClasses}</option>
+              {allClasses.map((c) => <option key={c} value={c}>{clsName(c)}</option>)}
             </select>
           </label>
-          <label>版本
+          <label>{t.vehicle}
+            <select value={vehicle.id} onChange={(e) => pickVehicle(e.target.value)}>
+              {!vehiclesShown.some((v) => v.id === vehicle.id) && <option value={vehicle.id}>{vName(vehicle)}</option>}
+              {groups.map(([c, list]) => (
+                <optgroup key={c} label={lang === 'zh' ? `${clsName(c)}（${list.length}）` : `${clsName(c)} (${list.length})`}>
+                  {list.map((v) => <option key={v.id} value={v.id}>{vName(v)}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label>{t.edition}
             <select value={edition} onChange={(e) => setEdition(e.target.value)}>
-              <option value="standard">標準版（12 間店）</option>
-              <option value="ultimate">終極版（14 間店）</option>
+              <option value="standard">{t.standard}</option>
+              <option value="ultimate">{t.ultimate}</option>
             </select>
           </label>
-          <label className="check"><input type="checkbox" checked={gtaPlus} onChange={(e) => setGtaPlus(e.target.checked)} /> GTA+ 9 折</label>
+          <label className="check"><input type="checkbox" checked={gtaPlus} onChange={(e) => setGtaPlus(e.target.checked)} /> {t.gtaPlus}</label>
         </div>
       </header>
 
       <section className="vehicle">
         <div>
-          <h2>{vehicle.name}</h2>
-          <div className="muted">{vehicle.cls} · {vehicle.type === 'bike' ? '機車' : '汽車'} · 車型專屬零件 {vehicle.partCount} 件</div>
-          {vehicle.ratings && (
-            <div className="ratings">
-              {[['speed', '速度'], ['accel', '加速'], ['asphalt', '公路操控'], ['offroad', '越野操控'], ['strength', '強度']].map(([k, zh]) => (
-                <div key={k} className="rating"><span>{zh}</span><div className="bar"><i style={{ width: `${(vehicle.ratings[k] / 10) * 100}%` }} /></div><b>{vehicle.ratings[k]}</b></div>
-              ))}
-            </div>
+          <h2>{vName(vehicle)}{lang === 'zh' && vehicle.zh && <span className="muted sub"> {vehicle.name}</span>}</h2>
+          <div className="muted">{clsName(vehicle.cls)} · {vehicle.type === 'bike' ? t.bike : t.car} · {t.vehicleParts(vehicle.partCount)}</div>
+          {stats && (
+            <>
+              <div className="ratings">
+                {STAT_KEYS.map((k, i) => {
+                  const d = stats.delta[i];
+                  return (
+                    <div key={k} className="rating">
+                      <span>{t.stats[k]}</span>
+                      <div className="bar">
+                        <i className="after" style={{ width: `${(stats.after[i] / 10) * 100}%` }} />
+                        <i className="base" style={{ width: `${(Math.min(stats.base[i], stats.after[i]) / 10) * 100}%` }} />
+                        {d < 0 && <i className="loss" style={{ left: `${(stats.after[i] / 10) * 100}%`, width: `${(-d / 10) * 100}%` }} />}
+                      </div>
+                      <b>{stats.after[i]}</b>
+                      <em className={d > 0 ? 'up' : d < 0 ? 'down' : ''}>{d > 0 ? `+${d}` : d < 0 ? d : ''}</em>
+                    </div>
+                  );
+                })}
+              </div>
+              {selectedItems.length > 0 && <div className="muted small">{t.statsAfter} · {t.statsHint}{stats.nitrous ? ` · ${t.nitrousNote}` : ''}</div>}
+            </>
           )}
         </div>
         <div className="spec">
-          <label>專門店類別
+          <label>{t.specialty}
             <select value={specialty || ''} onChange={(e) => setSpecOverride((o) => ({ ...o, [vehicle.id]: e.target.value || undefined }))}>
-              <option value="">（無）</option>
-              {Object.entries(SPECIALTIES).map(([k, zh]) => <option key={k} value={k}>{zh}</option>)}
+              <option value="">{t.none}</option>
+              {Object.entries(SPECIALTIES).map(([k, n]) => <option key={k} value={k}>{lang === 'zh' ? n[0] : n[1]}</option>)}
             </select>
           </label>
           <div className="muted small">
-            {specOverride[vehicle.id] ? '你手動設定' : vehicle.specialtySource === 'confirmed' ? '已查證' : vehicle.specialtySource === 'guess' ? '依分類與零件風格推測，遊戲內用 WAiNK 掃描可確認' : '查無資料'}
+            {specOverride[vehicle.id] ? t.specManual : vehicle.specialtySource === 'confirmed' ? t.specConfirmed : vehicle.specialtySource === 'guess' ? t.specGuess : t.specUnknown}
           </div>
         </div>
       </section>
 
       <section className="presets">
-        <span>系統配置：</span>
-        {PRESETS.map((p) => <button key={p.id} title={p.desc} onClick={() => runPreset(p)}>{p.zh}</button>)}
-        <button className="ghost" onClick={() => { setSelection((s) => ({ ...s, [vehicle.id]: {} })); setPresetInfo(null); }}>清空</button>
+        <span>{t.presets}</span>
+        {PRESETS.map((p) => <button key={p.id} title={lang === 'zh' ? p.desc : p.descEn} onClick={() => runPreset(p)}>{lang === 'zh' ? p.zh : p.en}</button>)}
+        <button className="ghost" onClick={() => { setSelection((s) => ({ ...s, [vehicle.id]: {} })); setPresetInfo(null); }}>{t.clear}</button>
         {presetInfo && (
           <div className="preset-info">
-            <b>{presetInfo.preset.zh}</b>：{presetInfo.preset.desc}
-            {presetInfo.skipped.length > 0 && <div className="muted small">略過：{presetInfo.skipped.map((s) => `${ctx.parts.slots[s.slot]?.zh}（${s.why}）`).join('；')}</div>}
-            <div className="muted small">數值方向依社群實測，實際效果因車而異，購買前請看遊戲內預覽。</div>
+            <b>{lang === 'zh' ? presetInfo.preset.zh : presetInfo.preset.en}</b>{colon}{lang === 'zh' ? presetInfo.preset.desc : presetInfo.preset.descEn}
+            {presetInfo.skipped.length > 0 && (
+              <div className="muted small">{t.skipped}{presetInfo.skipped.map((s) => (lang === 'zh' ? `${slotName(s.slot)}（${s.why === 'kit-tires' ? t.skipKitTires(pName(s.kit)) : t.skipNone}）` : `${slotName(s.slot)} (${s.why === 'kit-tires' ? t.skipKitTires(pName(s.kit)) : t.skipNone})`)).join(lang === 'zh' ? '；' : '; ')}</div>
+            )}
+            <div className="muted small">{t.presetHint}</div>
           </div>
         )}
       </section>
@@ -168,68 +228,68 @@ export default function App() {
       <main className={`view-${mobileView}`}>
         <section className="browser">
           <nav className="tabs">
-            {TABS.filter(([t]) => Object.keys(cands).some((s) => ctx.parts.slots[s]?.tab === t)).map(([t, zh]) => (
-              <button key={t} className={t === tab ? 'on' : ''} onClick={() => setTab(t)}>{zh}</button>
+            {TAB_ORDER.filter((tb) => Object.keys(cands).some((s) => ctx.parts.slots[s]?.tab === tb)).map((tb) => (
+              <button key={tb} className={tb === tab ? 'on' : ''} onClick={() => setTab(tb)}>{t.tabs[tb]}</button>
             ))}
           </nav>
           <div className="filters">
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋零件（英文或中文）" />
-            <input type="number" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="價格上限" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchParts} />
+            <input type="number" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder={t.maxPrice} />
             <select value={shopFilter} onChange={(e) => setShopFilter(e.target.value)}>
-              <option value="">所有店家</option>
+              <option value="">{t.allShops}</option>
               {ctx.shops.filter((s) => s.accepts === vehicle.type && (edition === 'ultimate' || s.edition === 'standard')).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
-            <label className="check"><input type="checkbox" checked={perfOnly} onChange={(e) => setPerfOnly(e.target.checked)} /> 只看影響性能</label>
+            <label className="check"><input type="checkbox" checked={perfOnly} onChange={(e) => setPerfOnly(e.target.checked)} /> {t.perfOnly}</label>
           </div>
-          {slotsInTab.length === 0 && <p className="muted">這個分類沒有符合條件的零件。</p>}
+          {slotsInTab.length === 0 && <p className="muted">{t.emptyTab}</p>}
           {slotsInTab.map(([slot, list]) => (
-            <SlotBlock key={slot} slot={slot} list={list} ctx={ctx} veh={veh} opts={opts} filterItem={filterItem}
-              selectedId={sel[slot]} onPick={(id) => setSlot(slot, id)} />
+            <SlotBlock key={`${vehicle.id}-${slot}`} slot={slot} list={list} ctx={ctx} veh={veh} opts={opts} filterItem={filterItem}
+              selectedId={sel[slot]} onPick={(id) => setSlot(slot, id)} t={t} lang={lang} pName={pName} slotName={slotName} priceLabel={priceLabel} />
           ))}
         </section>
 
         <aside>
           <section className="summary">
-            <h3>已選 {selectedItems.length} 件 · 合計 {money(plan.total)}{plan.priceUnknown ? `＋${plan.priceUnknown} 件價格因車而異` : ''}</h3>
+            <h3>{t.selectedTitle(selectedItems.length, money(plan.total))}{plan.priceUnknown ? t.priceVaries(plan.priceUnknown) : ''}</h3>
             <ul>
-              {selectedItems.sort((a, b) => ctx.parts.slots[a.slot].stage - ctx.parts.slots[b.slot].stage).map((it) => (
-                <li key={it.id}><span className="muted">{ctx.parts.slots[it.slot].zh}</span> {it.zh || it.name} <b>{priceLabel(it)}</b> <button className="x" onClick={() => setSlot(it.slot, null)}>×</button></li>
+              {[...selectedItems].sort((a, b) => ctx.parts.slots[a.slot].stage - ctx.parts.slots[b.slot].stage).map((it) => (
+                <li key={it.id}><span className="muted">{slotName(it.slot)}</span> {pName(it)} <b>{priceLabel(it)}</b> <button className="x" aria-label="remove" onClick={() => setSlot(it.slot, null)}>×</button></li>
               ))}
             </ul>
-            {plan.warnings.filter((w) => w.level !== 'info').map((w, i) => (
-              <div key={i} className={`warn ${w.level}`}>{w.code === 'unlock' ? data.unlocks[w.unlock]?.zh : w.zh}</div>
-            ))}
+            {warnings.map(([text, w], i) => text && <div key={i} className={`warn ${w.level}`}>{text}</div>)}
           </section>
 
-          {plan.visits.length === 0 && <section className="plan empty muted">還沒選零件。到「選零件」挑，或按上方的系統配置。</section>}
+          {plan.visits.length === 0 && <section className="plan empty muted">{t.emptyPlan}</section>}
           {plan.visits.length > 0 && (
             <section className="plan">
-              <h3>施工清單：{plan.visits.length} 間店</h3>
-              <div className="muted small">已依覆蓋關係排序：套件 → 輪組 → 輪胎輪框 → 性能 → 車身 → 內裝 → 外觀。勾選會存在這台裝置。</div>
+              <h3>{t.planTitle(plan.visits.length)}</h3>
+              <div className="muted small">{t.planDesc}</div>
               {plan.visits.map((v, vi) => (
                 <div key={vi} className="visit">
-                  <h4>第 {vi + 1} 站：{v.shop.name} <span className="muted small">{v.shop.specialtyZh}</span></h4>
+                  <h4>{t.stop(vi + 1, v.shop.name)} <span className="muted small">{SPECIALTIES[v.shop.specialty]?.[lang === 'zh' ? 0 : 1] || (lang === 'zh' ? v.shop.specialtyZh : '')}</span></h4>
                   <ol>
                     {v.steps.map((s) => (
                       <li key={s.no} className={doneSet.has(s.no) ? 'done' : ''}>
                         <label>
                           <input type="checkbox" checked={doneSet.has(s.no)} onChange={() => toggleDone(s.no)} />
                           <span className="no">{s.no}</span>
-                          <span className="step-body">{s.slotZh}：{s.item.zh || s.item.name} <span className="muted">{s.item.zh ? s.item.name : ''}</span> <b>{priceLabel(s.item)}</b>
-                            <span className={`badge ${CONF[s.confidence]?.[1]}`}>{CONF[s.confidence]?.[0]}</span></span>
+                          <span className="step-body">{slotName(s.item.slot)}{colon}{pName(s.item)} {lang === 'zh' && s.item.zh && <span className="muted">{s.item.name}</span>} <b>{priceLabel(s.item)}</b>
+                            <span className={`badge ${CONF_CLS[s.confidence]}`}>{t.conf[s.confidence]}</span></span>
                         </label>
-                        {(s.beforeNote || s.afterNote) && <div className="note">{s.beforeNote || s.afterNote}</div>}
+                        {(s.overwrites.length > 0 || s.overwrittenBy.length > 0) && (
+                          <div className="note">{s.overwrites.length ? t.noteBefore(s.overwrites.map(pName)) : t.noteAfter(s.overwrittenBy.map(pName))}</div>
+                        )}
                       </li>
                     ))}
                   </ol>
                 </div>
               ))}
               <div className="row">
-                <button onClick={exportCsv}>匯出 CSV</button>
-                <button onClick={() => window.print()}>列印</button>
+                <button onClick={exportCsv}>{t.exportCsv}</button>
+                <button onClick={() => window.print()}>{t.print}</button>
               </div>
               <ul className="muted small">
-                {data.overwriteRules.externalWarnings.map((w) => <li key={w.id}>{w.zh}</li>)}
+                {data.overwriteRules.externalWarnings.map((w) => <li key={w.id}>{w[lang] || w.zh}</li>)}
               </ul>
             </section>
           )}
@@ -237,22 +297,21 @@ export default function App() {
       </main>
 
       <nav className="mobile-bar">
-        <button className={mobileView === 'parts' ? 'on' : ''} onClick={() => { setMobileView('parts'); window.scrollTo(0, 0); }}>選零件</button>
+        <button className={mobileView === 'parts' ? 'on' : ''} onClick={() => { setMobileView('parts'); window.scrollTo(0, 0); }}>{t.mParts}</button>
         <button className={mobileView === 'plan' ? 'on' : ''} onClick={() => { setMobileView('plan'); window.scrollTo(0, 0); }}>
-          清單 {selectedItems.length} 件 · {money(plan.total)}{plan.visits.length ? ` · ${plan.visits.length} 店` : ''}
+          {t.mPlan(selectedItems.length, money(plan.total), plan.visits.length)}
         </button>
       </nav>
 
       <footer className="muted small">
-        資料：遊戲版本 {data.meta.sources.leonidapedia.gameBuild}，LeonidaPedia 資料包（{data.meta.sources.leonidapedia.date}）＋ NotHGM 名稱表（MIT）。
-        店家對應與性能方向來自社群實測（{[...new Set(Object.values(data.sources).map((s) => s.title.split('：')[0]))].slice(0, 4).join('、')} 等），標示「推測」者未經驗證。
-        發現錯誤請到 <a href="https://github.com/MuChi2112/gta6-mod-planner/issues">GitHub 開 issue</a>。
+        {t.footer(data.meta.sources.leonidapedia.gameBuild, data.meta.sources.leonidapedia.date)}{' '}
+        <a href="https://github.com/MuChi2112/gta6-mod-planner/issues">{t.issue}</a>
       </footer>
     </div>
   );
 }
 
-function SlotBlock({ slot, list, ctx, veh, opts, filterItem, selectedId, onPick }) {
+function SlotBlock({ slot, list, ctx, veh, opts, filterItem, selectedId, onPick, t, lang, pName, slotName, priceLabel }) {
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(30);
   const info = ctx.parts.slots[slot];
@@ -263,25 +322,25 @@ function SlotBlock({ slot, list, ctx, veh, opts, filterItem, selectedId, onPick 
   return (
     <div className="slot">
       <button className="slot-head" onClick={() => setOpen(!open)}>
-        <span>{open ? '▾' : '▸'} {info.zh}{info.perf && <em className="perf">性能</em>}</span>
-        <span className="muted small">{rows.length} 項{selected ? ` · 已選：${selected.it.zh || selected.it.name}` : ''}</span>
+        <span>{open ? '▾' : '▸'} {slotName(slot)}{info.perf && <em className="perf">{t.perf}</em>}</span>
+        <span className="muted small">{t.items(rows.length)}{selected ? ` · ${t.selectedLabel}${pName(selected.it)}` : ''}</span>
       </button>
       {open && (
         <div className="slot-body">
           {rows.slice(0, limit).map(({ it, r }) => (
             <label key={it.id} className={`opt ${it.id === selectedId ? 'sel' : ''} ${r.shops.length ? '' : 'nobuy'}`}>
               <input type="radio" name={slot} checked={it.id === selectedId} onChange={() => onPick(it.id)} onClick={() => it.id === selectedId && onPick(it.id)} />
-              <span className="nm">{it.zh || it.name}{it.zh && <span className="muted"> {it.name}</span>}{it.compat === 'unverified' && <span className="badge low">相容性未驗證</span>}</span>
+              <span className="nm">{pName(it)}{lang === 'zh' && it.zh && <span className="muted"> {it.name}</span>}{it.compat === 'unverified' && <span className="badge low">{t.compatUnverified}</span>}</span>
               <b>{priceLabel(it)}</b>
               <span className="shops">
-                {r.shops.length && r.shops.length === allCount ? <span className="chip all">所有{veh.type === 'bike' ? '機車' : '汽車'}改裝店</span>
-                  : r.shops.length ? r.shops.map((id) => <span key={id} className="chip">{ctx.shops[ctx.shopIndex[id]].name.replace(/ (Auto|Customs|Automotive|Motorsport|Off-Road|Speedshop|Classic|Care|Auto Shop)$/g, '')}</span>)
-                  : <span className="chip off">{r.blockedByEdition.length ? '僅終極版' : '無店家資料'}</span>}
-                <span className={`badge ${CONF[r.confidence]?.[1]}`}>{CONF[r.confidence]?.[0]}</span>
+                {r.shops.length && r.shops.length === allCount ? <span className="chip all">{veh.type === 'bike' ? t.allBikeShops : t.allCarShops}</span>
+                  : r.shops.length ? r.shops.map((id) => <span key={id} className="chip">{shortShop(ctx.shops[ctx.shopIndex[id]].name)}</span>)
+                    : <span className="chip off">{r.blockedByEdition.length ? t.ultimateOnly : t.noShopData}</span>}
+                <span className={`badge ${CONF_CLS[r.confidence]}`}>{t.conf[r.confidence]}</span>
               </span>
             </label>
           ))}
-          {rows.length > limit && <button className="ghost" onClick={() => setLimit(limit + 60)}>顯示更多（還有 {rows.length - limit} 項）</button>}
+          {rows.length > limit && <button className="ghost" onClick={() => setLimit(limit + 60)}>{t.showMore(rows.length - limit)}</button>}
         </div>
       )}
     </div>

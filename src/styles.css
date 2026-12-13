@@ -4,6 +4,9 @@ body { margin:0; background:var(--bg); color:var(--text); font: 14px/1.5 -apple-
 .page { max-width: 1400px; margin: 0 auto; padding: 16px; }
 h1 { font-size: 20px; margin: 0 0 8px; } h2 { margin: 0; font-size: 18px; } h3 { margin: 0 0 8px; font-size: 15px; } h4 { margin: 8px 0 4px; font-size: 14px; }
 .muted { color: var(--muted); } .small { font-size: 12px; } .error { color: #ff6b6b; }
+h2 .sub { font-size:13px; font-weight:400; }
+.titlebar { display:flex; align-items:center; gap:10px; justify-content:space-between; }
+.lang { border-color: var(--acc); }
 header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid var(--line); padding-bottom:10px; }
 .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 label { display:inline-flex; gap:6px; align-items:center; }
@@ -11,16 +14,18 @@ input, select, button { background: var(--panel); color: var(--text); border:1px
 button { cursor:pointer; } button:hover { border-color: var(--acc); }
 button.ghost { background: transparent; }
 .vehicle { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.ratings { display:grid; width:100%; max-width:900px; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap:6px 14px; margin-top:8px; }
-.rating { display:grid; grid-template-columns: 56px 1fr 28px; align-items:center; gap:6px; font-size:12px; }
-.bar { height:6px; background:var(--line); border-radius:3px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--acc); }
+.ratings { display:grid; width:100%; max-width:1000px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:6px 14px; margin-top:8px; }
+.rating { display:grid; grid-template-columns: 84px 1fr 28px 34px; align-items:center; gap:6px; font-size:12px; }
+.rating em { font-style:normal; font-size:11px; } .rating em.up { color: var(--ok); } .rating em.down { color: #ff8a8a; }
+.bar { position:relative; height:6px; background:var(--line); border-radius:3px; overflow:hidden; } .bar i { position:absolute; left:0; top:0; height:100%; } .bar i.after { background:var(--acc); } .bar i.base { background:#8b93a7; } .bar i.loss { background: rgba(255,107,107,.55); }
 .vehicle > div:first-child { flex: 1; min-width: 300px; }
 .spec { min-width: 240px; }
 .presets { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 0; }
 .presets button { border-color: var(--acc); }
 .preset-info { flex-basis:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
-main { display:grid; grid-template-columns: 1fr 460px; gap:16px; align-items:start; }
-@media (max-width: 1000px) { main { grid-template-columns: 1fr; } .ratings { grid-template-columns: repeat(2, 1fr); } }
+main { display:grid; grid-template-columns: minmax(0, 1fr) 460px; gap:16px; align-items:start; }
+main > * { min-width: 0; }
+@media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); } .ratings { grid-template-columns: repeat(2, 1fr); } }
 .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } .tabs .on { background: var(--acc); color:#000; border-color: var(--acc); }
 .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; } .filters input[type=number] { width:110px; }
 .slot { border:1px solid var(--line); border-radius:8px; margin-bottom:6px; background:var(--panel); }
@@ -60,8 +65,8 @@ footer { margin-top:20px; border-top:1px solid var(--line); padding-top:10px; }
   .vehicle { flex-direction: column; gap: 10px; }
   .vehicle > div:first-child, .spec { min-width: 0; }
   .spec label { display: grid; grid-template-columns: 96px 1fr; }
-  .ratings { grid-template-columns: 1fr 1fr; gap: 6px 12px; }
-  .rating { grid-template-columns: 52px 1fr 26px; }
+  .ratings { grid-template-columns: 1fr; gap: 6px; }
+  .rating { grid-template-columns: 76px 1fr 30px 36px; font-size: 13px; }
   .presets { gap: 6px; } .presets > span { flex-basis: 100%; }
   .presets button { flex: 1 1 calc(33% - 6px); padding: 6px 2px; font-size: 14px; white-space: nowrap; }
   .note { margin-left: 0; }

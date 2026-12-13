@@ -84,29 +84,27 @@ export function candidatesFor(ctx, vehicle) {
   return bySlot;
 }
 
-/** 選擇清單的問題：互斥、覆蓋、重複、無店可買、需解鎖 */
+/** 選擇清單的問題：互斥、覆蓋、無店可買、需解鎖（回傳代碼，由介面依語言組成文字） */
 export function checkSelection(ctx, vehicle, selected, opts = {}) {
   const warnings = [];
   const bySlot = {};
   for (const it of selected) (bySlot[it.slot] ||= []).push(it);
   for (const [slot, arr] of Object.entries(bySlot)) {
-    if (arr.length > 1) warnings.push({ level: 'error', code: 'same-slot', zh: `「${ctx.parts.slots[slot]?.zh || slot}」同一位置選了 ${arr.length} 件，只會保留最後裝的那件`, items: arr.map((x) => x.id) });
+    if (arr.length > 1) warnings.push({ level: 'error', code: 'same-slot', slot, items: arr });
   }
   for (const a of selected) {
     const ow = ctx.overwrites[a.slot];
     if (!ow) continue;
     for (const b of selected) {
       if (a === b || !ow.slots.has(b.slot)) continue;
-      warnings.push({ level: 'info', code: 'overwrite', zh: `「${a.name}」會覆蓋${ctx.parts.slots[b.slot]?.zh || b.slot}，清單已安排先裝「${a.name}」再裝「${b.name}」`, items: [a.id, b.id] });
+      warnings.push({ level: 'info', code: 'overwrite', slot: b.slot, items: [a, b] });
     }
   }
   for (const it of selected) {
     const r = resolveShops(ctx, it, vehicle, opts);
-    if (!r.shops.length) {
-      warnings.push({ level: 'error', code: 'no-shop', zh: r.blockedByEdition.length ? `「${it.name}」只在終極版店家販售` : `「${it.name}」找不到可購買的店家資料`, items: [it.id] });
-    }
-    if (r.unlock) warnings.push({ level: 'warn', code: 'unlock', unlock: r.unlock, items: [it.id] });
-    if (r.note && /部分車型/.test(r.note)) warnings.push({ level: 'warn', code: 'partial', zh: `「${it.name}」：${r.note}`, items: [it.id] });
+    if (!r.shops.length) warnings.push({ level: 'error', code: r.blockedByEdition.length ? 'ultimate-only' : 'no-shop', items: [it] });
+    if (r.unlock) warnings.push({ level: 'warn', code: 'unlock', unlock: r.unlock, items: [it] });
+    if (it.slot === 'wheel_kit' && /^Drift Setup/.test(it.name)) warnings.push({ level: 'warn', code: 'unlock', unlock: 'drift', items: [it] });
   }
   return warnings;
 }
@@ -205,15 +203,15 @@ export function planBuild(ctx, vehicle, selected, opts = {}) {
     ...v,
     steps: v.steps.map((t) => {
       const it = t.item;
-      const overwrittenBy = tasks.filter((a) => ctx.overwrites[a.item.slot]?.slots.has(it.slot)).map((a) => a.item.name);
-      const overwritesNames = tasks.filter((b) => ctx.overwrites[it.slot]?.slots.has(b.item.slot)).map((b) => b.item.name);
+      const overwrittenBy = tasks.filter((a) => ctx.overwrites[a.item.slot]?.slots.has(it.slot)).map((a) => a.item);
+      const overwritesNames = tasks.filter((b) => ctx.overwrites[it.slot]?.slots.has(b.item.slot)).map((b) => b.item);
       if (it.price != null) total += Math.round(it.price * disc); else priceUnknown++;
       stepNo++;
-      return { no: stepNo, item: it, slotZh: ctx.parts.slots[it.slot]?.zh || it.slot, confidence: t.r.confidence, src: t.r.src, note: t.r.note,
+      return { no: stepNo, item: it, confidence: t.r.confidence, src: t.r.src, note: t.r.note,
         price: it.price != null ? Math.round(it.price * disc) : null, priceRange: it.priceRange || null,
-        afterNote: overwrittenBy.length ? `要在「${overwrittenBy.join('、')}」之後裝，否則會被覆蓋` : null,
-        beforeNote: overwritesNames.length ? `先裝這個，它會覆蓋${overwritesNames.map((x) => `「${x}」`).join('、')}的位置` : null };
+        overwrittenBy, overwrites: overwritesNames };
     }),
   }));
-  return { visits, total, priceUnknown, unresolved, warnings: checkSelection(ctx, vehicle, selected, opts) };
+  const ordered = visits.flatMap((v) => v.steps.map((x) => x.item));
+  return { visits, ordered, total, priceUnknown, unresolved, warnings: checkSelection(ctx, vehicle, selected, opts) };
 }

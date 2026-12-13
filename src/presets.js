@@ -10,7 +10,7 @@ const NITRO = [/^Nitrous Boost$/];
 
 export const PRESETS = [
   {
-    id: 'offroad', zh: '最佳越野', desc: '最高越野操控與強度：極限升高套件＋越野胎、強化保桿、涉水管',
+    id: 'offroad', zh: '最佳越野', en: 'Best Off-Road', desc: '最高越野操控與強度：極限升高套件＋越野胎、強化保桿、涉水管', descEn: 'Max off-road handling and strength: Extreme lift kit + off-road tires, reinforced bumpers, snorkel',
     picks: [
       { slot: 'wheel_kit', prefer: [/^Extreme Off-Road Lift Kit$/, /^All-Terrain Lift Kit$/, /^Moderate Lift Kit$/, /^All-Terrain Setup$/, /^Raised Suspension Kit$/] },
       { slot: 'tires', prefer: [/Off-Road Tires$/, /Mud Tires$/, /Staggered Tires$/, /All Terrain Tires$/, /Paddle Tires$/, /Rally Tires$/, /Motorbike/], note: '輪組會換掉輪胎，所以輪胎排在輪組之後' },
@@ -25,7 +25,7 @@ export const PRESETS = [
     ],
   },
   {
-    id: 'road', zh: '最佳公路／賽道', desc: '最高柏油路抓地與評分：Track Racing Setup（自帶賽車胎）、全性能件、尾翼',
+    id: 'road', zh: '最佳公路／賽道', en: 'Best Road / Track', desc: '最高柏油路抓地與評分：Track Racing Setup（自帶賽車胎）、全性能件、尾翼', descEn: 'Max asphalt grip and rating: Track Racing Setup (comes with race tires), full performance, spoiler',
     picks: [
       { slot: 'wheel_kit', prefer: [/^Track Racing Setup$/, /^Street Racing Setup$/, /^Dropped Stance$/, /^Lowered Suspension Kit$/, /^Slammed Lowrider Setup$/] },
       { slot: 'tires', prefer: [/Race Tires$/, /Sport Tires$/, /Performance Tires$/, /Motorbike/], skipIfKit: [/^(Track|Street) Racing Setup$/], note: 'Track／Street Racing Setup 自帶賽車胎，不另外換胎' },
@@ -36,7 +36,7 @@ export const PRESETS = [
     ],
   },
   {
-    id: 'street', zh: '城市逃亡', desc: '城市街道與甩掉警察：Street Racing Setup、性能全滿、防滾籠與強化保桿',
+    id: 'street', zh: '城市逃亡', en: 'City Getaway', desc: '城市街道與甩掉警察：Street Racing Setup、性能全滿、防滾籠與強化保桿', descEn: 'City streets and losing the cops: Street Racing Setup, full performance, roll cage and reinforced bumpers',
     picks: [
       { slot: 'wheel_kit', prefer: [/^Street Racing Setup$/, /^Classic Muscle Setup$/, /^Dropped Stance$/, /^Lowered Suspension Kit$/] },
       { slot: 'tires', prefer: [/Performance Tires$/, /Sport Tires$/], skipIfKit: [/^Street Racing Setup$/], note: 'Street Racing Setup 自帶輪胎' },
@@ -48,7 +48,7 @@ export const PRESETS = [
     ],
   },
   {
-    id: 'drag', zh: '直線加速', desc: '直線衝刺：Drag 懸吊＋Drag 胎，不裝尾翼（尾翼會扣速度）',
+    id: 'drag', zh: '直線加速', en: 'Drag', desc: '直線衝刺：Drag 懸吊＋Drag 胎，不裝尾翼（尾翼會扣速度）', descEn: 'Straight-line runs: drag stance + drag tires, no spoiler (spoilers cost speed)',
     picks: [
       { slot: 'wheel_kit', prefer: [/^Raked Drag Stance$/, /^Levelled Drag Stance$/] },
       { slot: 'tires', prefer: [/Drag Tires$/] },
@@ -58,7 +58,7 @@ export const PRESETS = [
     ],
   },
   {
-    id: 'drift', zh: '甩尾', desc: 'Drift Setup＋甩尾胎（只有部分車型能裝 Drift Setup）',
+    id: 'drift', zh: '甩尾', en: 'Drift', desc: 'Drift Setup＋甩尾胎（只有部分車型能裝 Drift Setup）', descEn: 'Drift Setup + drift tires (only some cars can fit the Drift Setup)',
     picks: [
       { slot: 'wheel_kit', prefer: [/^Drift Setup$/] },
       { slot: 'tires', prefer: [/Drift Tires$/] },
@@ -78,7 +78,7 @@ export function applyPreset(ctx, vehicle, candidates, preset, opts = {}) {
     if (!list?.length) continue;
     if (pick.skipIfKit) {
       const kit = chosen.find((c) => c.slot === 'wheel_kit');
-      if (kit && pick.skipIfKit.some((re) => re.test(kit.name))) { skipped.push({ slot: pick.slot, why: pick.note }); continue; }
+      if (kit && pick.skipIfKit.some((re) => re.test(kit.name))) { skipped.push({ slot: pick.slot, why: 'kit-tires', kit }); continue; }
     }
     let found = null;
     for (const re of pick.prefer) {
@@ -91,7 +91,7 @@ export function applyPreset(ctx, vehicle, candidates, preset, opts = {}) {
       }
     }
     if (found) chosen.push(found);
-    else if (!pick.optional) skipped.push({ slot: pick.slot, why: '這台車在此位置沒有符合的零件（或所在店家不在你的版本）' });
+    else if (!pick.optional) skipped.push({ slot: pick.slot, why: 'none' });
   }
   return { chosen, skipped };
 }

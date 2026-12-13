@@ -4,6 +4,7 @@ import shopRules from '../data/rules/shop-rules.json';
 import overwriteRules from '../data/rules/overwrite-rules.json';
 import specialistRules from '../data/rules/specialist-rules.json';
 import unlocks from '../data/rules/unlocks.json';
+import classesDef from '../data/rules/classes.json';
 import sources from '../data/sources.json';
 import { createContext } from './planner.js';
 
@@ -13,5 +14,5 @@ export async function loadAll() {
     ['parts', 'vehicles', 'meta'].map((n) => fetch(`${base}data/${n}.json`).then((r) => r.json())),
   );
   const ctx = createContext({ parts, shopsDef, shopRules, overwriteRules, specialistRules });
-  return { ctx, vehicles, meta, unlocks, sources, overwriteRules };
+  return { ctx, vehicles, meta, unlocks, sources, overwriteRules, classes: classesDef.classes };
 }
