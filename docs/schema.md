@@ -21,6 +21,7 @@ erDiagram
 |---|---|
 | `id` | 車型（遊戲 model 名稱，例如 `contender`） |
 | `name` | 英文名稱 |
+| `zh` | 繁中名稱（遊戲文字包，label 的 joaat 雜湊對應） |
 | `type` | `car`／`bike` |
 | `cls` | 遊戲選單分類（Pickups、Muscle Cars…） |
 | `ratings` | 選單 0–10 評分：speed、accel、asphalt、offroad、strength |
@@ -53,7 +54,16 @@ erDiagram
 | `overwrite-rules.json` | 覆蓋關係與外部警告（Pay 'n' Spray 等） |
 | `specialist-rules.json` | 專門店類別推測規則與已查證清單 |
 | `price-notes.json` | 實測固定價格、套件價格區間 |
-| `unlocks.json` | 解鎖條件說明 |
+| `unlocks.json` | 解鎖條件說明（中英） |
+| `classes.json` | 車輛類別的中英名稱與排序 |
+
+## 性能估算（`src/stats.js`）
+
+遊戲檔沒有逐件數值。依施工順序算出「最後實際裝上」的狀態（套件展開成引擎／增壓／變速箱／輪組；輪組帶的輪胎會被之後換的輪胎取代），再用零件類型的估算表加總：
+
+- 性能件：公開實測例子（Engine Stage 1 約 +0.3 速度等），多件疊加會遞減
+- 輪胎、輪組：依 Leonida Racing 實測表的相對排名換算；原廠胎依車種假設（皮卡、越野車為全地形胎）
+- 強度：越野保桿 +0.9、防撞桿 +0.5、貨斗防滾架 +1.2、防滾籠 +0.6
 
 ## 規劃演算法（`src/planner.js`）
 
