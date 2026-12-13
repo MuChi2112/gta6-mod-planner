@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { createContext, candidatesFor, planBuild } from '../src/planner.js';
 import { PRESETS, applyPreset } from '../src/presets.js';
+import { estimateStats } from '../src/stats.js';
 const rd = (p) => JSON.parse(fs.readFileSync(new URL('../' + p, import.meta.url)));
 const ctx = createContext({
   parts: rd('public/data/parts.json'), shopsDef: rd('data/rules/shops.json'), shopRules: rd('data/rules/shop-rules.json'),
@@ -19,6 +20,8 @@ for (const [vid, pid, edition] of [['contender', 'offroad', 'standard'], ['conte
   const plan = planBuild(ctx, v, chosen, { edition });
   console.log(`\n=== ${v.name}（${v.specialty}）${pid} ${edition}：${chosen.length} 件，${plan.visits.length} 站，$${plan.total}`);
   console.log(show(plan));
+  const est = estimateStats(v, plan.ordered);
+  if (est) console.log('  數值估算 原廠→改裝後:', est.base.map((b, i) => `${b}→${est.after[i]}`).join(' '));
   if (skipped.length) console.log('  略過:', skipped.map((s) => s.slot).join(', '));
   // 檢查：被覆蓋者一定在覆蓋者之後
   const seq = plan.visits.flatMap((x) => x.steps.map((s) => s.item));
@@ -41,6 +44,13 @@ const plan2 = planBuild(ctx, v, sel2, { edition: 'standard' });
 console.log('\n=== 跨店：Off-Road Elite 套件 + 升高套件 + Track 胎 + 塗裝\n' + show(plan2));
 const seq2 = plan2.visits.flatMap((x) => x.steps.map((s) => s.item.slot));
 assert.ok(seq2.indexOf('full_kit') < seq2.indexOf('wheel_kit') && seq2.indexOf('wheel_kit') < seq2.indexOf('tires'), '套件→輪組→輪胎');
-plan2.warnings.forEach((w) => console.log('  [' + w.level + ']', w.zh || w.code));
+plan2.warnings.forEach((w) => console.log('  [' + w.level + ']', w.code, w.items.map((x) => x.name).join(' > ')));
+// 數值：越野配置後越野操控要上升，公路配置後公路操控要上升
+{
+  const c1 = vehicles.find((x) => x.id === 'contender'); const r1 = applyPreset(ctx, c1, candidatesFor(ctx, c1), PRESETS[0], { edition: 'standard' });
+  const e1 = estimateStats(c1, planBuild(ctx, c1, r1.chosen, {}).ordered); assert.ok(e1.after[3] > e1.base[3] && e1.after[4] > e1.base[4], '越野與強度上升');
+  const c2 = vehicles.find((x) => x.id === 'elegy'); const r2 = applyPreset(ctx, c2, candidatesFor(ctx, c2), PRESETS[1], { edition: 'standard' });
+  const e2 = estimateStats(c2, planBuild(ctx, c2, r2.chosen, {}).ordered); assert.ok(e2.after[2] > e2.base[2] && e2.after[0] > e2.base[0], '公路與速度上升');
+}
 console.log(failures ? `\n${failures} 個錯誤` : '\n全部通過');
 process.exit(failures ? 1 : 0);

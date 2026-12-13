@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { readZip } from './lib/zip.mjs';
+import { joaat } from './lib/joaat.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CACHE = path.join(ROOT, '.cache');
@@ -44,6 +45,18 @@ const zip = readZip(vZipBuf);
 const menuVehicles = jsonl(zip['menu_vehicles.jsonl']());
 const mods = jsonl(zip['vehicle_mods.jsonl']());
 console.log(`LeonidaPedia build ${vItem.build}（${vItem.date}），車輛 ${menuVehicles.length}、零件 ${mods.length}，SHA-256 驗證通過`);
+
+// 遊戲文字（繁中），用來取得車輛中文名稱：label 名稱的 joaat 雜湊 = strings 的 label_hash
+const tItem = catalog.items.find((i) => i.id === 'data-text-zh-hant');
+const tBuf = await get(tItem.url, path.basename(tItem.url));
+if (crypto.createHash('sha256').update(tBuf).digest('hex') !== tItem.sha256) throw new Error('繁中文字包 SHA-256 不符');
+const zhText = new Map();
+for (const line of readZip(tBuf)['strings.jsonl']().toString('utf8').split('\n')) {
+  if (!line) continue;
+  const r = JSON.parse(line);
+  if (!zhText.has(r.label_hash)) zhText.set(r.label_hash, r.text_plain);
+}
+console.log(`繁中文字：${zhText.size} 筆`);
 
 // ---------- 2. NotHGM hash 名稱 ----------
 const names = new Map();
@@ -156,6 +169,7 @@ const vehicles = vehicleRows.map((v) => {
   return {
     id: v.model,
     name: v.name,
+    zh: zhText.get(joaat(v.labels?.name || '')) || null,
     type: v.group === 'Bikes' ? 'bike' : 'car',
     cls: v.filter || v.class,
     ratings: v.ratings ? {
@@ -170,13 +184,14 @@ const vehicles = vehicleRows.map((v) => {
 
 // ---------- 輸出 ----------
 const slotsOut = {};
-for (const s of Object.values(slotByHash)) if (!s.exclude) slotsOut[s.key] = { zh: s.zh, tab: s.tab, stage: s.stage, perf: !!s.perf };
-for (const it of items) if (!slotsOut[it.slot]) slotsOut[it.slot] = { zh: `其他（${it.slot.slice(6)}）`, tab: slotsDef.fallback.tab, stage: slotsDef.fallback.stage, perf: false };
+const titleCase = (k) => k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+for (const s of Object.values(slotByHash)) if (!s.exclude) slotsOut[s.key] = { zh: s.zh, en: s.en || titleCase(s.key), tab: s.tab, stage: s.stage, perf: !!s.perf };
+for (const it of items) if (!slotsOut[it.slot]) slotsOut[it.slot] = { zh: `其他（${it.slot.slice(6)}）`, en: `Other (${it.slot.slice(6)})`, tab: slotsDef.fallback.tab, stage: slotsDef.fallback.stage, perf: false };
 
 const meta = {
   builtAt: new Date().toISOString(),
   sources: {
-    leonidapedia: { file: vItem.url, sha256: vItem.sha256, gameBuild: vItem.build, date: vItem.date },
+    leonidapedia: { file: vItem.url, sha256: vItem.sha256, gameBuild: vItem.build, date: vItem.date, textZhHant: tItem.url },
     nothgm: { repo: 'https://github.com/NotHGM/gta6-hash-database', commit: nhCommit, license: 'MIT' },
   },
   counts: { vehicles: vehicles.length, items: items.length, vehicleLinked: linked, generic, skipped, namedHashes: names.size },
