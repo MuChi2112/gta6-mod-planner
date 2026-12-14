@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
+import crypto from 'node:crypto';
 import * as esbuild from 'esbuild-wasm';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -16,8 +17,10 @@ await esbuild.build({
   outdir: path.join(DIST, 'assets'), entryNames: 'app', jsx: 'automatic',
   define: { 'process.env.NODE_ENV': '"production"' }, loader: { '.js': 'jsx' }, logLevel: 'info',
 });
+// 檔名加上內容雜湊當版本號，避免瀏覽器／GitHub Pages 快取到舊版
+const ver = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(DIST, 'assets', f))).digest('hex').slice(0, 10);
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
-  .replace('<script type="module" src="/src/main.jsx"></script>', '<link rel="stylesheet" href="./assets/app.css" />\n    <script type="module" src="./assets/app.js"></script>');
+  .replace('<script type="module" src="/src/main.jsx"></script>', `<link rel="stylesheet" href="./assets/app.css?v=${ver('app.css')}" />\n    <script type="module" src="./assets/app.js?v=${ver('app.js')}"></script>`);
 fs.writeFileSync(path.join(DIST, 'index.html'), html);
 fs.cpSync(path.join(ROOT, 'public'), DIST, { recursive: true });
 console.log('dist/ 完成');
