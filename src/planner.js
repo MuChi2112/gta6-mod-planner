@@ -79,6 +79,8 @@ export function candidatesFor(ctx, vehicle) {
       }
       if (vehicle.type === 'car' && it.slot === 'engine' && /Motor Upgrade/.test(it.name)) continue;
     }
+    // 加速裝置：電動車只有 KERS，汽油車只有氮氣（遊戲操控資料的 electric 旗標）
+    if (it.slot === 'boost' && /KERS/i.test(it.name) !== !!vehicle.electric) continue;
     (bySlot[it.slot] ||= []).push(it);
   }
   for (const k of Object.keys(bySlot)) bySlot[k].sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9) || a.name.localeCompare(b.name));

@@ -111,8 +111,11 @@ export default function App() {
   const allClasses = Object.keys(classes).filter((c) => data.vehicles.some((v) => v.cls === c)).sort((a, b) => classes[a].order - classes[b].order);
   const pickVehicle = (id) => { setVehicleId(id); setPresetInfo(null); };
 
+  // 換車後原分頁可能不存在（例如機車部件），改用第一個可用分頁
+  const tabsAvail = TAB_ORDER.filter((tb) => Object.keys(cands).some((s) => ctx.parts.slots[s]?.tab === tb));
+  const curTab = tabsAvail.includes(tab) ? tab : (tabsAvail.includes('performance') ? 'performance' : tabsAvail[0]);
   const slotsInTab = Object.entries(cands)
-    .filter(([slot]) => ctx.parts.slots[slot]?.tab === tab)
+    .filter(([slot]) => ctx.parts.slots[slot]?.tab === curTab)
     .filter(([slot]) => !perfOnly || ctx.parts.slots[slot]?.perf)
     .sort((a, b) => ctx.parts.slots[a[0]].stage - ctx.parts.slots[b[0]].stage);
   const q = query.trim().toLowerCase();
@@ -156,7 +159,14 @@ export default function App() {
             if (first && !matchText(vehicle).includes(qq)) pickVehicle(first.id);
           }} placeholder={t.searchVehiclePh} /></label>
           <label>{t.cls}
-            <select value={clsFilter} onChange={(e) => setClsFilter(e.target.value)}>
+            <select value={clsFilter} onChange={(e) => {
+              const c = e.target.value; setClsFilter(c);
+              if (c && vehicle.cls !== c) {
+                const first = data.vehicles.filter((v) => v.cls === c && (!q2 || matchText(v).includes(q2)))
+                  .sort((a, b) => vName(a).localeCompare(vName(b), lang === 'zh' ? 'zh-Hant' : 'en'))[0];
+                if (first) pickVehicle(first.id);
+              }
+            }}>
               <option value="">{t.allClasses}</option>
               {allClasses.map((c) => <option key={c} value={c}>{clsName(c)}</option>)}
             </select>
@@ -195,7 +205,7 @@ export default function App() {
       <section className="vehicle">
         <div>
           <h2>{vName(vehicle)}{lang === 'zh' && vehicle.zh && <span className="muted sub"> {vehicle.name}</span>}</h2>
-          <div className="muted">{vehicle.cat ? `${clsName(vehicle.cls)} · ${catName(vehicle.cat)}` : clsName(vehicle.cls)} · {vehicle.type === 'bike' ? t.bike : t.car} · {t.vehicleParts(vehicle.partCount)}</div>
+          <div className="muted">{vehicle.cat ? `${clsName(vehicle.cls)} · ${catName(vehicle.cat)}` : clsName(vehicle.cls)} · {vehicle.type === 'bike' ? t.bike : t.car}{vehicle.electric ? ` · ${t.electric}` : ''} · {t.vehicleParts(vehicle.partCount)}</div>
           {vehicle.base && <div className="warn warn">{t.standoutNote(vName(data.vehicles.find((x) => x.id === vehicle.base) || { name: vehicle.base }))}</div>}
           {stats && (
             <>
@@ -251,8 +261,8 @@ export default function App() {
       <main className={`view-${mobileView}`}>
         <section className="browser">
           <nav className="tabs">
-            {TAB_ORDER.filter((tb) => Object.keys(cands).some((s) => ctx.parts.slots[s]?.tab === tb)).map((tb) => (
-              <button key={tb} className={tb === tab ? 'on' : ''} onClick={() => setTab(tb)}>{t.tabs[tb]}</button>
+            {tabsAvail.map((tb) => (
+              <button key={tb} className={tb === curTab ? 'on' : ''} onClick={() => setTab(tb)}>{t.tabs[tb]}</button>
             ))}
           </nav>
           <div className="filters">

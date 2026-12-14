@@ -6,7 +6,7 @@ import { resolveShops } from './planner.js';
 const ENGINE4 = [/^Engine Upgrade Stage 4$/, /^Motor Upgrade Stage 4$/];
 const TURBO = [/^Turbo Upgrade$/, /^Supercharger Upgrade$/];
 const TRANS3 = [/^Transmission Upgrade Level 3$/];
-const NITRO = [/^Nitrous Boost$/];
+const NITRO = [/^Nitrous Boost$/, /^KERS Boost$/]; // 電動車用 KERS
 
 export const PRESETS = [
   {
