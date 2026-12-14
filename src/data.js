@@ -11,7 +11,7 @@ import { createContext } from './planner.js';
 export async function loadAll() {
   const base = './';
   const [parts, vehicles, meta, unmoddable] = await Promise.all(
-    ['parts', 'vehicles', 'meta', 'unmoddable'].map((n) => fetch(`${base}data/${n}.json`).then((r) => r.json())),
+    ['parts', 'vehicles', 'meta', 'unmoddable'].map((n) => fetch(`${base}data/${n}.json`, { cache: 'no-cache' }).then((r) => r.json())),
   );
   const ctx = createContext({ parts, shopsDef, shopRules, overwriteRules, specialistRules });
   return { ctx, vehicles, meta, unmoddable, unlocks, sources, overwriteRules, classes: classesDef.classes };
