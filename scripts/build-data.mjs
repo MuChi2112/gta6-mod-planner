@@ -57,6 +57,19 @@ for (const line of readZip(tBuf)['strings.jsonl']().toString('utf8').split('\n')
   if (!zhText.has(r.label_hash)) zhText.set(r.label_hash, r.text_plain);
 }
 console.log(`繁中文字：${zhText.size} 筆`);
+// 英文文字包：用英文字串找回同一個 label，再取繁中，得到選單分類名稱的官方中文
+const eItem = catalog.items.find((i) => i.id === 'data-text-en-us');
+const eBuf = await get(eItem.url, path.basename(eItem.url));
+if (crypto.createHash('sha256').update(eBuf).digest('hex') !== eItem.sha256) throw new Error('英文文字包 SHA-256 不符');
+const enToHashes = new Map();
+for (const line of readZip(eBuf)['strings.jsonl']().toString('utf8').split('\n')) {
+  if (!line) continue;
+  const r = JSON.parse(line);
+  if (!r.text_plain || r.text_plain.length > 40) continue;
+  if (!enToHashes.has(r.text_plain)) enToHashes.set(r.text_plain, []);
+  enToHashes.get(r.text_plain).push(r.label_hash);
+}
+const zhOfEnglish = (en) => (enToHashes.get(en) || []).map((h) => zhText.get(h)).find(Boolean) || null;
 
 // ---------- 2. NotHGM hash 名稱 ----------
 const names = new Map();
@@ -152,7 +165,7 @@ for (const it of items) {
   m[it.style] = (m[it.style] || 0) + 1;
   styleCount.set(it.veh, m);
 }
-const vehicles = vehicleRows.map((v) => {
+let vehicles = vehicleRows.map((v) => {
   let specialty = spec.overrides[v.model] || null;
   let source = specialty ? 'confirmed' : null;
   if (!specialty) {
@@ -182,6 +195,41 @@ const vehicles = vehicleRows.map((v) => {
   };
 }).sort((a, b) => a.name.localeCompare(b.name));
 
+// ---------- Standout（與眾不同）：對應到原型車，沿用原型車零件 ----------
+const vehById = new Map(vehicles.map((v) => [v.id, v]));
+const standouts = [];
+const unmoddable = [];
+for (const v of menuVehicles.filter((x) => x.standout)) {
+  const toks = v.id.replace(/^vehiclepreset_/, '').split('_');
+  let base = null;
+  for (let i = toks.length; i > 0; i--) { const c = toks.slice(0, i).join('_'); if (vehById.has(c)) { base = c; break; } }
+  const zhName = zhText.get(joaat(v.labels?.name || '')) || null;
+  const cat = { en: v.filter, zh: zhOfEnglish(v.filter) };
+  if (!base) {
+    // 原型車不是汽車／機車（例如卡車、船、飛機、高爾夫球車）或不在選單裡
+    let other = null;
+    for (let i = toks.length; i > 0 && !other; i--) { const c = toks.slice(0, i).join('_'); other = menuVehicles.find((x) => x.model === c && !x.standout) || null; }
+    unmoddable.push({ name: v.name, zh: zhName, group: 'Standout', cat, why: 'base-not-moddable',
+      base: other ? { name: other.name, zh: zhText.get(joaat(other.labels?.name || '')) || null,
+        cat: { en: other.filter || other.group, zh: zhOfEnglish(other.filter || other.group) } } : null });
+    continue;
+  }
+  const b = vehById.get(base);
+  standouts.push({
+    id: v.id, name: v.name, zh: zhName, type: b.type, cls: 'Standout', baseCls: b.cls, base, cat,
+    ratings: v.ratings ? { speed: v.ratings.Speed, accel: v.ratings.Acceleration, asphalt: v.ratings['Asphalt Handling'],
+      offroad: v.ratings['Off-Road Handling'], strength: Math.round((v.ratings.Strength ?? 0) * 10) / 10 } : b.ratings,
+    specialty: b.specialty, specialtySource: b.specialtySource, partCount: b.partCount,
+  });
+}
+// 不能改裝的載具（服務、軍用、船、飛機）：沒有任何改裝零件，搜尋時顯示原因
+const partModels = new Set(items.filter((i) => i.veh).map((i) => i.veh));
+for (const v of menuVehicles.filter((x) => !x.standout && x.model && x.group !== 'Cars' && x.group !== 'Bikes')) {
+  unmoddable.push({ name: v.name, zh: zhText.get(joaat(v.labels?.name || '')) || null, group: v.group,
+    cat: { en: v.filter || v.group, zh: zhOfEnglish(v.filter || v.group) }, why: partModels.has(v.model) ? 'service' : 'no-parts' });
+}
+console.log(`Standout：${standouts.length} 台可改裝（沿用原型車零件），不可改裝載具 ${unmoddable.length} 台`);
+
 // ---------- 輸出 ----------
 const slotsOut = {};
 const titleCase = (k) => k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
@@ -194,9 +242,10 @@ const meta = {
     leonidapedia: { file: vItem.url, sha256: vItem.sha256, gameBuild: vItem.build, date: vItem.date, textZhHant: tItem.url },
     nothgm: { repo: 'https://github.com/NotHGM/gta6-hash-database', commit: nhCommit, license: 'MIT' },
   },
-  counts: { vehicles: vehicles.length, items: items.length, vehicleLinked: linked, generic, skipped, namedHashes: names.size },
+  counts: { vehicles: vehicles.length, standouts: standouts.length, unmoddable: unmoddable.length, items: items.length, vehicleLinked: linked, generic, skipped, namedHashes: names.size },
 };
 fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
-fs.writeFileSync(path.join(OUT, 'vehicles.json'), JSON.stringify(vehicles));
+fs.writeFileSync(path.join(OUT, 'vehicles.json'), JSON.stringify([...vehicles, ...standouts]));
+fs.writeFileSync(path.join(OUT, 'unmoddable.json'), JSON.stringify(unmoddable));
 fs.writeFileSync(path.join(OUT, 'parts.json'), JSON.stringify({ slots: slotsOut, items }));
 console.log(`完成：車輛 ${vehicles.length}、零件 ${items.length}（車型專屬 ${linked}、通用 ${generic}、略過 ${skipped}）`);
