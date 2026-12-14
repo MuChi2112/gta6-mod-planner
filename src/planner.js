@@ -56,11 +56,12 @@ export function resolveShops(ctx, item, vehicle, opts = {}) {
 /** 某台車可用的所有零件，依 slot 分組 */
 export function candidatesFor(ctx, vehicle) {
   const bySlot = {};
+  const vid = vehicle.base || vehicle.id; // Standout 沿用原型車的零件
   for (const it of ctx.parts.items) {
     const slot = ctx.parts.slots[it.slot];
     if (!slot) continue;
     if (it.veh) {
-      if (it.veh !== vehicle.id) continue;
+      if (it.veh !== vid) continue;
     } else {
       if (slot.tab === 'bodywork') {
         // 未綁定車型的車身件相容性不明；只有涉水管對越野車列出，並標示「未驗證」

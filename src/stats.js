@@ -135,7 +135,7 @@ export function estimateStats(vehicle, ordered) {
   d[0] += saturate(sp); d[1] += saturate(ac);
   if (st.spoiler) d = add(d, [-0.1, 0, 0.2, 0, 0]);
 
-  const stockTire = OFFROAD_STOCK.has(vehicle.cls) ? 'All Terrain Tires' : 'Standard';
+  const stockTire = OFFROAD_STOCK.has(vehicle.baseCls || vehicle.cls) ? 'All Terrain Tires' : 'Standard';
   const kit = st.wheelKit ? wheelKit(st.wheelKit) : null;
   if (kit) d = add(d, kit[1]);
   const finalTire = st.tire || (kit && kit[2]) || stockTire;

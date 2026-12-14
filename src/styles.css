@@ -37,6 +37,8 @@ main > * { min-width: 0; }
 .opt.sel { background:#22161d; } .opt.nobuy { opacity:.55; }
 .chip { font-size:11px; border:1px solid var(--line); border-radius:10px; padding:0 6px; } .chip.off { color:#ff8a8a; } .chip.all { color:var(--ok); border-color:#1f4d3a; }
 footer a { color: var(--acc); }
+.search-note { flex-basis:100%; background:#3a3016; border-radius:6px; padding:6px 10px; font-size:13px; }
+.vehicle .warn { margin-top:6px; max-width:900px; }
 .badge { font-size:11px; border-radius:4px; padding:0 5px; margin-left:6px; } .badge.ok { background:#163b2c; color:var(--ok); } .badge.mid { background:#3b3116; color:var(--mid); } .badge.low { background:#262a33; color:var(--low); }
 aside section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:12px; }
 .summary ul { list-style:none; padding:0; margin:0 0 8px; } .summary li { display:flex; gap:6px; align-items:center; padding:2px 0; flex-wrap:wrap; }

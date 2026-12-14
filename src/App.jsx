@@ -98,8 +98,13 @@ export default function App() {
 
   // 車輛清單：依類別分組
   const q2 = search.trim().toLowerCase();
-  const vehiclesShown = data.vehicles.filter((v) => (!clsFilter || v.cls === clsFilter)
-    && (!q2 || v.name.toLowerCase().includes(q2) || (v.zh || '').includes(search.trim()) || v.id.includes(q2)));
+  const matchText = (v) => [v.name, v.zh, v.id, v.cat?.en, v.cat?.zh].filter(Boolean).join(' ').toLowerCase();
+  const vehiclesShown = data.vehicles.filter((v) => (!clsFilter || v.cls === clsFilter) && (!q2 || matchText(v).includes(q2)));
+  const nameHit = (u) => [u.name, u.zh].filter(Boolean).join(' ').toLowerCase().includes(q2);
+  const unmodHits = q2 ? data.unmoddable.filter((u) => matchText(u).includes(q2) || (u.base && [u.base.name, u.base.zh].join(' ').toLowerCase().includes(q2)))
+    .sort((a, b) => nameHit(b) - nameHit(a)) : [];
+  const catName = (c) => (c ? (lang === 'zh' ? c.zh || c.en : c.en) : '');
+  const optLabel = (v) => (v.cat ? `${vName(v)} · ${catName(v.cat)}` : vName(v));
   const groups = Object.entries(vehiclesShown.reduce((g, v) => ((g[v.cls] ||= []).push(v), g), {}))
     .sort((a, b) => (classes[a[0]]?.order ?? 99) - (classes[b[0]]?.order ?? 99));
   groups.forEach(([, list]) => list.sort((a, b) => vName(a).localeCompare(vName(b), lang === 'zh' ? 'zh-Hant' : 'en')));
@@ -143,7 +148,13 @@ export default function App() {
           <button className="lang" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>{t.lang}</button>
         </div>
         <div className="controls">
-          <label>{t.searchVehicle} <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchVehiclePh} /></label>
+          <label>{t.searchVehicle} <input value={search} onChange={(e) => {
+            const val = e.target.value; setSearch(val);
+            const qq = val.trim().toLowerCase();
+            if (!qq) return;
+            const first = data.vehicles.find((v) => (!clsFilter || v.cls === clsFilter) && matchText(v).includes(qq));
+            if (first && !matchText(vehicle).includes(qq)) pickVehicle(first.id);
+          }} placeholder={t.searchVehiclePh} /></label>
           <label>{t.cls}
             <select value={clsFilter} onChange={(e) => setClsFilter(e.target.value)}>
               <option value="">{t.allClasses}</option>
@@ -152,10 +163,10 @@ export default function App() {
           </label>
           <label>{t.vehicle}
             <select value={vehicle.id} onChange={(e) => pickVehicle(e.target.value)}>
-              {!vehiclesShown.some((v) => v.id === vehicle.id) && <option value={vehicle.id}>{vName(vehicle)}</option>}
+              {!vehiclesShown.some((v) => v.id === vehicle.id) && <option value={vehicle.id}>{optLabel(vehicle)}</option>}
               {groups.map(([c, list]) => (
                 <optgroup key={c} label={lang === 'zh' ? `${clsName(c)}（${list.length}）` : `${clsName(c)} (${list.length})`}>
-                  {list.map((v) => <option key={v.id} value={v.id}>{vName(v)}</option>)}
+                  {list.map((v) => <option key={v.id} value={v.id}>{optLabel(v)}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -168,12 +179,24 @@ export default function App() {
           </label>
           <label className="check"><input type="checkbox" checked={gtaPlus} onChange={(e) => setGtaPlus(e.target.checked)} /> {t.gtaPlus}</label>
         </div>
+        {q2 && (vehiclesShown.length === 0 || unmodHits.length > 0) && (
+          <div className="search-note">
+            {vehiclesShown.length === 0 && <div>{t.noMatch}</div>}
+            {unmodHits.slice(0, 3).map((u, i) => {
+              const nm = lang === 'zh' ? u.zh || u.name : u.name;
+              if (u.why === 'base-not-moddable') return <div key={i}>{u.base ? t.unmoddableBase(nm, lang === 'zh' ? u.base.zh || u.base.name : u.base.name, catName(u.base.cat)) : t.unmoddableUnknown(nm)}</div>;
+              return <div key={i}>{t.unmoddable(nm, catName(u.cat))}</div>;
+            })}
+            {unmodHits.length > 3 && <div>{t.moreUnmoddable(unmodHits.length - 3)}</div>}
+          </div>
+        )}
       </header>
 
       <section className="vehicle">
         <div>
           <h2>{vName(vehicle)}{lang === 'zh' && vehicle.zh && <span className="muted sub"> {vehicle.name}</span>}</h2>
-          <div className="muted">{clsName(vehicle.cls)} · {vehicle.type === 'bike' ? t.bike : t.car} · {t.vehicleParts(vehicle.partCount)}</div>
+          <div className="muted">{vehicle.cat ? `${clsName(vehicle.cls)} · ${catName(vehicle.cat)}` : clsName(vehicle.cls)} · {vehicle.type === 'bike' ? t.bike : t.car} · {t.vehicleParts(vehicle.partCount)}</div>
+          {vehicle.base && <div className="warn warn">{t.standoutNote(vName(data.vehicles.find((x) => x.id === vehicle.base) || { name: vehicle.base }))}</div>}
           {stats && (
             <>
               <div className="ratings">
