@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-13T02:19:10.391Z",
+  "builtAt": "2026-12-14T08:24:42.665Z",
   "sources": {
     "leonidapedia": {
       "file": "https://leonidapedia.wiki/media/downloads/data/vehicles-af50256f60.zip",
@@ -16,6 +16,8 @@
   },
   "counts": {
     "vehicles": 181,
+    "standouts": 216,
+    "unmoddable": 146,
     "items": 8439,
     "vehicleLinked": 3821,
     "generic": 4618,
