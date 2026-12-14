@@ -52,5 +52,15 @@ plan2.warnings.forEach((w) => console.log('  [' + w.level + ']', w.code, w.items
   const c2 = vehicles.find((x) => x.id === 'elegy'); const r2 = applyPreset(ctx, c2, candidatesFor(ctx, c2), PRESETS[1], { edition: 'standard' });
   const e2 = estimateStats(c2, planBuild(ctx, c2, r2.chosen, {}).ordered); assert.ok(e2.after[2] > e2.base[2] && e2.after[0] > e2.base[0], '公路與速度上升');
 }
+// 加速裝置：電動車只有 KERS，汽油車只有氮氣
+{
+  const boostNames = (id) => (candidatesFor(ctx, vehicles.find((x) => x.id === id)).boost || []).map((x) => x.name);
+  assert.deepEqual(boostNames('neon'), ['KERS Boost'], 'Neon 只有 KERS');
+  assert.ok(!boostNames('elegy').includes('KERS Boost') && boostNames('elegy').includes('Nitrous Boost'), '汽油車只有氮氣');
+  const neon = vehicles.find((x) => x.id === 'neon');
+  const pr = applyPreset(ctx, neon, candidatesFor(ctx, neon), PRESETS[1], { edition: 'standard' });
+  assert.ok(pr.chosen.some((x) => x.name === 'KERS Boost'), '電動車的配置挑 KERS');
+  console.log('\n電動車 KERS／汽油車氮氣：通過');
+}
 console.log(failures ? `\n${failures} 個錯誤` : '\n全部通過');
 process.exit(failures ? 1 : 0);

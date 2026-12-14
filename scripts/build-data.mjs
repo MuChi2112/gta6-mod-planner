@@ -44,6 +44,9 @@ if (sha !== vItem.sha256) throw new Error(`SHA-256 不符：${sha} ≠ ${vItem.s
 const zip = readZip(vZipBuf);
 const menuVehicles = jsonl(zip['menu_vehicles.jsonl']());
 const mods = jsonl(zip['vehicle_mods.jsonl']());
+// 電動車：遊戲操控資料的 electric 旗標（電動車的加速裝置是 KERS，不是氮氣）
+const electricIds = new Set();
+for (const h of jsonl(zip['handling.jsonl']())) if (h.summary?.electric === true) (h.catalog_ids || []).forEach((id) => electricIds.add(id));
 console.log(`LeonidaPedia build ${vItem.build}（${vItem.date}），車輛 ${menuVehicles.length}、零件 ${mods.length}，SHA-256 驗證通過`);
 
 // 遊戲文字（繁中），用來取得車輛中文名稱：label 名稱的 joaat 雜湊 = strings 的 label_hash
@@ -189,6 +192,7 @@ let vehicles = vehicleRows.map((v) => {
       speed: v.ratings.Speed, accel: v.ratings.Acceleration, asphalt: v.ratings['Asphalt Handling'],
       offroad: v.ratings['Off-Road Handling'], strength: Math.round((v.ratings.Strength ?? 0) * 10) / 10,
     } : null,
+    electric: electricIds.has(v.id) || electricIds.has(v.model) || undefined,
     specialty,
     specialtySource: source,
     partCount: items.filter((i) => i.veh === v.model).length,
@@ -219,7 +223,7 @@ for (const v of menuVehicles.filter((x) => x.standout)) {
     id: v.id, name: v.name, zh: zhName, type: b.type, cls: 'Standout', baseCls: b.cls, base, cat,
     ratings: v.ratings ? { speed: v.ratings.Speed, accel: v.ratings.Acceleration, asphalt: v.ratings['Asphalt Handling'],
       offroad: v.ratings['Off-Road Handling'], strength: Math.round((v.ratings.Strength ?? 0) * 10) / 10 } : b.ratings,
-    specialty: b.specialty, specialtySource: b.specialtySource, partCount: b.partCount,
+    electric: b.electric, specialty: b.specialty, specialtySource: b.specialtySource, partCount: b.partCount,
   });
 }
 // 不能改裝的載具（服務、軍用、船、飛機）：沒有任何改裝零件，搜尋時顯示原因
@@ -228,6 +232,7 @@ for (const v of menuVehicles.filter((x) => !x.standout && x.model && x.group !==
   unmoddable.push({ name: v.name, zh: zhText.get(joaat(v.labels?.name || '')) || null, group: v.group,
     cat: { en: v.filter || v.group, zh: zhOfEnglish(v.filter || v.group) }, why: partModels.has(v.model) ? 'service' : 'no-parts' });
 }
+console.log(`電動車：${vehicles.filter((v) => v.electric).map((v) => v.name).join('、')}`);
 console.log(`Standout：${standouts.length} 台可改裝（沿用原型車零件），不可改裝載具 ${unmoddable.length} 台`);
 
 // ---------- 輸出 ----------
