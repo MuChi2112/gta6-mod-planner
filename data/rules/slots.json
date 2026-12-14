@@ -14,7 +14,7 @@
     "0x5DFAF8F2": {"key": "engine",          "zh": "引擎",           "tab": "performance", "stage": 40, "perf": true},
     "0x67D18E29": {"key": "induction",       "zh": "增壓（渦輪／機械增壓／Blower）", "tab": "performance", "stage": 41, "perf": true},
     "0xA3B41016": {"key": "intakes",         "zh": "進氣",           "tab": "performance", "stage": 42, "perf": true},
-    "0x75DE45B1": {"key": "boost",           "zh": "加速裝置（氮氣）", "tab": "performance", "stage": 43, "perf": true},
+    "0x75DE45B1": {"key": "boost",           "zh": "加速裝置（氮氣／KERS）", "tab": "performance", "stage": 43, "perf": true},
     "0x0F3A0D64": {"key": "transmission",    "zh": "變速箱",         "tab": "performance", "stage": 49, "perf": true},
     "0xF18C8BF9": {"key": "exhaust",         "zh": "排氣管",         "tab": "bodywork",    "stage": 50, "perf": true},
     "0x9A003BD4": {"key": "front_bumper",    "zh": "前保桿／防撞桿", "tab": "bodywork",    "stage": 51, "perf": true},
